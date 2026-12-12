@@ -6,19 +6,38 @@ from dependency_injector import providers
 from fastapi.testclient import TestClient
 
 from app import di
-from app.auth.application.authorization_service import AuthorizationService
-from app.auth.application.service import AuthService
-from app.auth.infrastructure.security.jwt_token_service import JwtTokenService
+from app.auth.application import (
+    AuthorizationService,
+    AuthService,
+{% if cookiecutter.__google %}
+    GoogleLoginService,
+{% endif %}
+{% if cookiecutter.__password %}
+    PasswordLoginService,
+{% endif %}
+)
+from app.auth.infrastructure.security import JwtTokenService
 from app.main import create_app
-from app.shared.config import Settings
+from app.shared import Settings
 from tests.fakes import (
+    FakeAuthUnitOfWork,
     FakeFeatureFlags,
+{% if cookiecutter.__google %}
     FakeGoogleOAuthClient,
+{% endif %}
+    FakeGroupsUnitOfWork,
+{% if cookiecutter.__password %}
     FakePasswordHasher,
-    FakeUnitOfWork,
+{% endif %}
     InMemoryResourceGrantRepository,
     InMemoryUserRepository,
+    SignIn,
+    make_sign_in,
 )
+
+# Sorted separately so the import order doesn't depend on the module name.
+# isort: split
+from tests.fakes import Fake{{ cookiecutter.__module_class }}UnitOfWork
 
 
 @pytest.fixture
@@ -31,8 +50,11 @@ def settings() -> Settings:
     return Settings(
         configcat_sdk=pydantic.SecretStr("test"),
         jwt_secret=pydantic.SecretStr("test-secret-that-is-at-least-32-bytes-long"),
+{% if cookiecutter.__google %}
         google_client_id="test-client-id",
         google_client_secret=pydantic.SecretStr("test-client-secret"),
+{% endif %}
+        docs_enabled=True,
     )
 
 
@@ -55,18 +77,23 @@ def grants() -> InMemoryResourceGrantRepository:
 def unit_of_work(
     users: InMemoryUserRepository,
     grants: InMemoryResourceGrantRepository,
-) -> FakeUnitOfWork:
-    return FakeUnitOfWork(users=users, grants=grants)
+) -> FakeAuthUnitOfWork:
+    return FakeAuthUnitOfWork(users=users, grants=grants)
 
 
 @pytest.fixture
-def authorization_service(unit_of_work: FakeUnitOfWork) -> AuthorizationService:
+def groups() -> FakeGroupsUnitOfWork:
+    return FakeGroupsUnitOfWork()
+
+
+@pytest.fixture
+def {{ cookiecutter.module_name }}() -> Fake{{ cookiecutter.__module_class }}UnitOfWork:
+    return Fake{{ cookiecutter.__module_class }}UnitOfWork()
+
+
+@pytest.fixture
+def authorization_service(unit_of_work: FakeAuthUnitOfWork) -> AuthorizationService:
     return AuthorizationService(uow=lambda: unit_of_work)
-
-
-@pytest.fixture
-def google_oauth() -> FakeGoogleOAuthClient:
-    return FakeGoogleOAuthClient()
 
 
 @pytest.fixture
@@ -75,37 +102,94 @@ def token_service(settings: Settings) -> JwtTokenService:
         secret=settings.jwt_secret,
         algorithm=settings.jwt_algorithm,
         ttl_minutes=settings.jwt_access_token_ttl_minutes,
+        refresh_ttl_minutes=settings.jwt_refresh_token_ttl_minutes,
     )
 
 
 @pytest.fixture
 def auth_service(
-    unit_of_work: FakeUnitOfWork,
+    unit_of_work: FakeAuthUnitOfWork,
     token_service: JwtTokenService,
-    google_oauth: FakeGoogleOAuthClient,
 ) -> AuthService:
-    return AuthService(
+    return AuthService(uow=lambda: unit_of_work, tokens=token_service)
+
+
+@pytest.fixture
+def sign_in(users: InMemoryUserRepository, token_service: JwtTokenService) -> SignIn:
+    return make_sign_in(users, token_service)
+{% if cookiecutter.__password %}
+
+
+@pytest.fixture
+def password_login(
+    settings: Settings,
+    unit_of_work: FakeAuthUnitOfWork,
+    auth_service: AuthService,
+) -> PasswordLoginService:
+    return PasswordLoginService(
         uow=lambda: unit_of_work,
         password_hasher=FakePasswordHasher(),
-        tokens=token_service,
-        google=google_oauth,
+        sessions=auth_service,
+        login_limit=settings.auth_login_limit,
+        login_window=settings.auth_login_window,
+        signup_limit=settings.auth_signup_limit,
+        signup_window=settings.auth_signup_window,
     )
+{% endif %}
+{% if cookiecutter.__google %}
+
+
+@pytest.fixture
+def google_oauth() -> FakeGoogleOAuthClient:
+    return FakeGoogleOAuthClient()
+
+
+@pytest.fixture
+def google_login(
+    unit_of_work: FakeAuthUnitOfWork,
+    google_oauth: FakeGoogleOAuthClient,
+    auth_service: AuthService,
+) -> GoogleLoginService:
+    return GoogleLoginService(
+        uow=lambda: unit_of_work,
+        google=google_oauth,
+        sessions=auth_service,
+    )
+{% endif %}
 
 
 @pytest.fixture
 def client(
     settings: Settings,
     feature_flags: FakeFeatureFlags,
-    unit_of_work: FakeUnitOfWork,
+    unit_of_work: FakeAuthUnitOfWork,
+{% if cookiecutter.__google %}
     google_oauth: FakeGoogleOAuthClient,
+{% endif %}
+    groups: FakeGroupsUnitOfWork,
+    {{ cookiecutter.module_name }}: Fake{{ cookiecutter.__module_class }}UnitOfWork,
 ) -> typing.Iterator[TestClient]:
     container = di.Container()
-    for resource in (container.configcat_client, container.db_engine, container.google_http_client):
+    for resource in (
+        container.features.configcat_client,
+        container.shared.db_engine,
+{% if cookiecutter.__google %}
+        container.auth.google_http_client,
+{% endif %}
+    ):
         resource.override(providers.Object(None))
-    container.feature_flags.override(providers.Object(feature_flags))
-    container.unit_of_work.override(providers.Object(lambda: unit_of_work))
-    container.password_hasher.override(providers.Object(FakePasswordHasher()))
-    container.google_oauth.override(providers.Object(google_oauth))
+    container.features.feature_flags.override(providers.Object(feature_flags))
+    container.auth.auth_uow.override(providers.Object(lambda: unit_of_work))
+{% if cookiecutter.__password %}
+    container.auth.password_hasher.override(providers.Object(FakePasswordHasher()))
+{% endif %}
+{% if cookiecutter.__google %}
+    container.auth.google_oauth.override(providers.Object(google_oauth))
+{% endif %}
+    container.groups.groups_uow.override(providers.Object(lambda: groups))
+    container.{{ cookiecutter.module_name }}.{{ cookiecutter.module_name }}_uow.override(
+        providers.Object(lambda: {{ cookiecutter.module_name }}),
+    )
 
     app = create_app(settings=settings, container=container)
 

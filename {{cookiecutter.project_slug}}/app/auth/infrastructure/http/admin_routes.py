@@ -1,14 +1,18 @@
 from dependency_injector.wiring import inject
 from fastapi import APIRouter, status
 
-from app.auth.domain.roles import ResourceGrant
-from app.auth.infrastructure.http.dependencies import AuthorizationServiceDep, CurrentUserDep
-from app.auth.infrastructure.http.schemas import (
+from app.auth.domain import ResourceGrant
+
+from .dependencies import AuthorizationServiceDep, CurrentUserDep
+from .schemas import (
     ResourceGrantRequest,
     ResourceGrantResponse,
     RoleUpdateRequest,
     UserResponse,
 )
+
+# Mounted through `router`, imported from this module: nothing to re-export.
+__all__: list[str] = []
 
 # Admin-only: `AuthorizationService` checks the actor's role on every call.
 router = APIRouter(

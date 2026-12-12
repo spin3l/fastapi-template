@@ -29,5 +29,6 @@ Dockerfile
 docker-compose.yml
 .dockerignore
 Makefile
+scripts
 .pre-commit-config.yaml
 README.md

@@ -26,13 +26,16 @@ check() {
   )
 }
 
-# Defaults.
+# Defaults (password sign-in).
 check my-service
 # The project this template was extracted from.
 check feature-flags "project_name=Feature Flags" module_name=grades entity_name=grade
-# Multi-word names exercise the case conversions.
-check acme-order-hub "project_name=Acme Order Hub" module_name=order_items entity_name=order_item
-# A module name that sorts before `auth`/`features`/`shared` exercises import ordering.
-check books-api "project_name=Books API" module_name=books entity_name=book
+# Multi-word names exercise the case conversions; both sign-in methods at once.
+check acme-order-hub "project_name=Acme Order Hub" module_name=order_items entity_name=order_item \
+  auth_method=both
+# A module name that sorts before `auth`/`features`/`shared` exercises import ordering; Google
+# sign-in only.
+check books-api "project_name=Books API" module_name=books entity_name=book \
+  auth_method=google
 
 echo "==> Template OK"

@@ -2,6 +2,8 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 from app import handlers
+from app.auth.domain import Role
+from tests.fakes import SignIn
 
 
 def test_unknown_route_uses_error_format(client: TestClient) -> None:
@@ -11,8 +13,10 @@ def test_unknown_route_uses_error_format(client: TestClient) -> None:
     assert response.json() == {"detail": "Not Found", "code": "not_found"}
 
 
-def test_validation_error_uses_error_format(client: TestClient) -> None:
-    response = client.post("/auth/register", json={})
+def test_validation_error_uses_error_format(client: TestClient, sign_in: SignIn) -> None:
+    _, admin = sign_in("admin", Role.ADMIN)
+
+    response = client.post("/groups/", json={}, headers=admin)
 
     assert response.status_code == 422
     body = response.json()

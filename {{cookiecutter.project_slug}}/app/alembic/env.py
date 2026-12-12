@@ -6,9 +6,8 @@ from sqlalchemy import pool
 from sqlalchemy.engine import Connection
 from sqlalchemy.ext.asyncio import async_engine_from_config
 
-from app.auth.infrastructure.persistence import orm as _auth_orm  # noqa: F401  (registers tables)
-from app.shared.config import get_settings
-from app.shared.db import Base
+from app import tables
+from app.shared import get_settings
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.
@@ -21,8 +20,8 @@ if config.config_file_name is not None:
 
 config.set_main_option("sqlalchemy.url", get_settings().database_url)
 
-# Import every ORM module above so autogenerate sees all tables.
-target_metadata = Base.metadata
+# `app.tables` imports every ORM module, so autogenerate sees all tables.
+target_metadata = tables.metadata
 
 # other values from the config, defined by the needs of env.py,
 # can be acquired:

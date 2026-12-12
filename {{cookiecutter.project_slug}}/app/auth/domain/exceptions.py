@@ -1,16 +1,16 @@
-class AuthError(Exception):
-    message = "Authentication error"
+{% if cookiecutter.__password %}
+import datetime
 
-    def __init__(self, message: str | None = None) -> None:
-        super().__init__(message or self.message)
+{% endif %}
+from app.shared.domain import DomainError
+
+
+class AuthError(DomainError):
+    message = "Authentication error"
 
 
 class EmailAlreadyRegisteredError(AuthError):
     message = "Email is already registered"
-
-
-class InvalidCredentialsError(AuthError):
-    message = "Incorrect email or password"
 
 
 class InvalidTokenError(AuthError):
@@ -19,14 +19,6 @@ class InvalidTokenError(AuthError):
 
 class InactiveUserError(AuthError):
     message = "User is inactive"
-
-
-class UnverifiedEmailError(AuthError):
-    message = "Identity provider email is not verified"
-
-
-class InvalidOAuthStateError(AuthError):
-    message = "Invalid OAuth state"
 
 
 class ForbiddenError(AuthError):
@@ -43,7 +35,37 @@ class CannotChangeOwnRoleError(AuthError):
 
 class InvalidGrantError(AuthError):
     message = "Only user admins can be granted resources"
+{% if cookiecutter.__password %}
+
+
+# Email and password
+
+
+class InvalidCredentialsError(AuthError):
+    message = "Incorrect email or password"
+
+
+class TooManyAttemptsError(AuthError):
+    message = "Too many attempts. Try again later"
+
+    def __init__(self, retry_after: datetime.timedelta) -> None:
+        super().__init__()
+        self.retry_after = retry_after
+{% endif %}
+{% if cookiecutter.__google %}
+
+
+# Google
+
+
+class UnverifiedEmailError(AuthError):
+    message = "Identity provider email is not verified"
+
+
+class InvalidOAuthStateError(AuthError):
+    message = "Invalid OAuth state"
 
 
 class IdentityProviderError(AuthError):
     message = "Could not authenticate with the identity provider"
+{% endif %}

@@ -1,103 +1,79 @@
 import collections.abc
 import dataclasses
+import datetime
 
-from app.auth.application.ports.google_oauth import GoogleOAuthClient
-from app.auth.application.ports.password_hasher import PasswordHasher
-from app.auth.application.ports.token_service import TokenService
-from app.auth.application.ports.unit_of_work import UnitOfWork
-from app.auth.domain.exceptions import (
-    EmailAlreadyRegisteredError,
-    InvalidCredentialsError,
-    InvalidTokenError,
-    UnverifiedEmailError,
-)
-from app.auth.domain.user import User, normalize_email
+from app.auth.application.ports import AuthUnitOfWork, TokenService, TokenSubject
+from app.auth.domain import InvalidTokenError, User
+
+
+def utc_now() -> datetime.datetime:
+    return datetime.datetime.now(datetime.UTC)
+
+
+@dataclasses.dataclass(frozen=True, slots=True)
+class TokenPair:
+    access: str
+    refresh: str
 
 
 @dataclasses.dataclass(frozen=True, slots=True)
 class AuthService:
-    # Slow work (hashing, HTTP calls) runs outside `async with self.uow()` so it doesn't hold a
-    # database connection.
-    uow: collections.abc.Callable[[], UnitOfWork]
-    password_hasher: PasswordHasher
+    """Sessions, whichever way the user signed in: tokens, refresh and logout.
+
+    Each sign-in method (its own service) proves who the user is, then calls `sign_in`.
+    """
+
+    uow: collections.abc.Callable[[], AuthUnitOfWork]
     tokens: TokenService
-    google: GoogleOAuthClient
+    clock: collections.abc.Callable[[], datetime.datetime] = utc_now
 
-    async def register(self, email: str, full_name: str, password: str) -> User:
-        email = normalize_email(email)
-        hashed_password = await self.password_hasher.hash(password)
-
+    async def sign_in(self, user: User) -> TokenPair:
+        """Tokens for a user who just proved who they are; records when they signed in."""
+        user.ensure_can_login()
         async with self.uow() as uow:
-            if await uow.users.get_by_email(email) is not None:
-                raise EmailAlreadyRegisteredError()
-
-            return await uow.users.add(
-                User(
-                    email=email,
-                    full_name=full_name,
-                    hashed_password=hashed_password,
-                )
-            )
-
-    async def login(self, email: str, password: str) -> str:
-        async with self.uow() as uow:
-            user = await uow.users.get_by_email(normalize_email(email))
-
-        if user is None or user.hashed_password is None:
-            # Spend the same time as a real check so response timing doesn't reveal
-            # which emails are registered.
-            await self.password_hasher.hash(password)
-            raise InvalidCredentialsError()
-
-        if not await self.password_hasher.verify(password, user.hashed_password):
-            raise InvalidCredentialsError()
-
-        return self._issue_token(user)
+            user.record_login(self.clock())
+            user = await uow.users.update(user)
+        return self._issue_tokens(user)
 
     async def authenticate(self, token: str) -> User:
-        user_id = self.tokens.verify(token)
-
-        async with self.uow() as uow:
-            user = await uow.users.get_by_id(user_id)
-
-        if user is None:
-            raise InvalidTokenError()
-
+        user = await self._holder(self.tokens.verify(token))
         user.ensure_can_login()
         return user
 
-    def google_authorization_url(self, state: str) -> str:
-        return self.google.authorization_url(state)
+    async def refresh(self, refresh_token: str) -> TokenPair:
+        """New tokens for a still-valid refresh token, as long as the user may still log in."""
+        return self._issue_tokens(await self._holder(self.tokens.verify_refresh(refresh_token)))
 
-    async def login_with_google(self, code: str) -> str:
-        identity = await self.google.fetch_identity(code)
-        if not identity.email_verified:
-            raise UnverifiedEmailError()
-
+    async def logout(self, refresh_token: str | None) -> None:
+        """Revokes every token of the refresh token's user, on every device: a stolen one stops
+        working too. A missing or invalid token has nothing to revoke."""
+        if refresh_token is None:
+            return
+        try:
+            subject = self.tokens.verify_refresh(refresh_token)
+        except InvalidTokenError:
+            return
         async with self.uow() as uow:
-            user = await uow.users.get_by_google_subject(identity.subject)
+            user = await uow.users.get_by_id(subject.user_id)
+            if user is None or user.token_version != subject.version:
+                return
+            user.revoke_tokens()
+            await uow.users.update(user)
 
-            if user is None:
-                email = normalize_email(identity.email)
-                user = await uow.users.get_by_email(email)
+    async def _holder(self, subject: TokenSubject) -> User:
+        """The user a token was issued to, unless their tokens were revoked since."""
+        async with self.uow() as uow:
+            user = await uow.users.get_by_id(subject.user_id)
+        if user is None or user.token_version != subject.version:
+            raise InvalidTokenError()
+        return user
 
-                if user is None:
-                    user = await uow.users.add(
-                        User(
-                            email=email,
-                            full_name=identity.full_name,
-                            google_subject=identity.subject,
-                        )
-                    )
-                else:
-                    user.link_google_account(identity.subject)
-                    user = await uow.users.update(user)
-
-        return self._issue_token(user)
-
-    def _issue_token(self, user: User) -> str:
+    def _issue_tokens(self, user: User) -> TokenPair:
         user.ensure_can_login()
         if user.id is None:
             raise ValueError("Cannot issue a token for a user that hasn't been persisted")
 
-        return self.tokens.issue(user.id)
+        return TokenPair(
+            access=self.tokens.issue(user.id, user.token_version),
+            refresh=self.tokens.issue_refresh(user.id, user.token_version),
+        )

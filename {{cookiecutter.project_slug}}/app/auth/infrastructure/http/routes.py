@@ -1,16 +1,23 @@
-import secrets
+"""Sessions, whichever way the user signed in: refresh, logout and who's signed in.
+
+The sign-in routes live beside this file, one per method; they answer with `token_response`.
+"""
+
 import typing
 
 from dependency_injector.wiring import inject
-from fastapi import APIRouter, Cookie, Depends, Request, Response, status
-from fastapi.responses import RedirectResponse
-from fastapi.security import OAuth2PasswordRequestForm
+from fastapi import APIRouter, Cookie, Request, Response, status
 
-from app.auth.domain.exceptions import InvalidOAuthStateError
-from app.auth.infrastructure.http.dependencies import AuthServiceDep, CurrentUserDep
-from app.auth.infrastructure.http.schemas import TokenResponse, UserCreateRequest, UserResponse
+from app.auth.application import TokenPair
+from app.auth.domain import InvalidTokenError
+from app.shared import Settings
 
-GOOGLE_STATE_COOKIE = "google_oauth_state"
+from .dependencies import AuthServiceDep, CurrentUserDep, SettingsDep
+from .schemas import TokenResponse, UserResponse
+
+REFRESH_COOKIE = "refresh_token"
+
+__all__ = ["REFRESH_COOKIE", "token_response"]
 
 router = APIRouter(
     prefix="/auth",
@@ -18,28 +25,33 @@ router = APIRouter(
 )
 
 
-@router.post("/register", response_model=UserResponse, status_code=status.HTTP_201_CREATED)
+@router.post("/refresh", response_model=TokenResponse)
 @inject
-async def register(
-    user_dto: UserCreateRequest,
+async def refresh(
+    request: Request,
+    response: Response,
     auth_service: AuthServiceDep,
-) -> UserResponse:
-    user = await auth_service.register(
-        email=user_dto.email,
-        full_name=user_dto.full_name,
-        password=user_dto.password,
-    )
-    return UserResponse.model_validate(user, from_attributes=True)
-
-
-@router.post("/login", response_model=TokenResponse)
-@inject
-async def login(
-    form: typing.Annotated[OAuth2PasswordRequestForm, Depends()],
-    auth_service: AuthServiceDep,
+    settings: SettingsDep,
+    refresh_token: typing.Annotated[str | None, Cookie(alias=REFRESH_COOKIE)] = None,
 ) -> TokenResponse:
-    token = await auth_service.login(email=form.username, password=form.password)
-    return TokenResponse(access_token=token)
+    """A new access token (and refresh cookie) for the refresh cookie set at sign-in."""
+    if refresh_token is None:
+        raise InvalidTokenError()
+    tokens = await auth_service.refresh(refresh_token)
+    return token_response(request, response, settings, tokens)
+
+
+@router.post("/logout", status_code=status.HTTP_204_NO_CONTENT)
+@inject
+async def logout(
+    response: Response,
+    auth_service: AuthServiceDep,
+    refresh_token: typing.Annotated[str | None, Cookie(alias=REFRESH_COOKIE)] = None,
+) -> None:
+    """Signs out everywhere: every token issued to the user stops working, not just this
+    browser's cookie."""
+    await auth_service.logout(refresh_token)
+    response.delete_cookie(REFRESH_COOKIE, httponly=True, samesite="strict")
 
 
 @router.get("/me", response_model=UserResponse)
@@ -47,40 +59,19 @@ async def me(user: CurrentUserDep) -> UserResponse:
     return UserResponse.model_validate(user, from_attributes=True)
 
 
-@router.get("/google/login")
-@inject
-async def google_login(
+def token_response(
     request: Request,
-    auth_service: AuthServiceDep,
-) -> RedirectResponse:
-    # Random `state` bound to this browser via a cookie protects the callback from CSRF.
-    state = secrets.token_urlsafe(32)
-
-    response = RedirectResponse(auth_service.google_authorization_url(state))
+    response: Response,
+    settings: Settings,
+    tokens: TokenPair,
+) -> TokenResponse:
+    """The access token in the body; the refresh token in a cookie scripts can't read."""
     response.set_cookie(
-        GOOGLE_STATE_COOKIE,
-        state,
-        max_age=600,
+        REFRESH_COOKIE,
+        tokens.refresh,
+        max_age=settings.jwt_refresh_token_ttl_minutes * 60,
         httponly=True,
-        samesite="lax",
+        samesite="strict",
         secure=request.url.scheme == "https",
     )
-    return response
-
-
-@router.get("/google/callback", response_model=TokenResponse)
-@inject
-async def google_callback(
-    code: str,
-    state: str,
-    response: Response,
-    auth_service: AuthServiceDep,
-    expected_state: typing.Annotated[str | None, Cookie(alias=GOOGLE_STATE_COOKIE)] = None,
-) -> TokenResponse:
-    if expected_state is None or not secrets.compare_digest(state, expected_state):
-        raise InvalidOAuthStateError
-
-    response.delete_cookie(GOOGLE_STATE_COOKIE)
-
-    token = await auth_service.login_with_google(code)
-    return TokenResponse(access_token=token)
+    return TokenResponse(access_token=tokens.access)

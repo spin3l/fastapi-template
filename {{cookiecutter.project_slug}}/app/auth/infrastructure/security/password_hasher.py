@@ -4,7 +4,7 @@ import typing
 import anyio.to_thread
 from pwdlib import PasswordHash
 
-from app.auth.application.ports.password_hasher import PasswordHasher
+from app.auth.application.ports import PasswordHasher
 
 
 @dataclasses.dataclass(frozen=True, slots=True)

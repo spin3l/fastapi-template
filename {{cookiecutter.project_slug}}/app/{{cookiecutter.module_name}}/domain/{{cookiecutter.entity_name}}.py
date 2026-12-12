@@ -1,15 +1,11 @@
 import dataclasses
 
-# Name used in `ResourceGrant.resource_type` to grant user admins access to one {{ cookiecutter.entity_name }}.
-RESOURCE_TYPE = "{{ cookiecutter.entity_name }}"
+from app.groups.domain import GroupOwned
 
 
-@dataclasses.dataclass(frozen=True, slots=True)
-class {{ cookiecutter.__entity_class }}:
+@dataclasses.dataclass(kw_only=True, slots=True)
+class {{ cookiecutter.__entity_class }}(GroupOwned):
+    """Belongs to a group and is shared by its members (see `GroupOwned`)."""
+
     name: str
-    value: int
-
-
-@dataclasses.dataclass(frozen=True, slots=True)
-class {{ cookiecutter.__entity_class }}Page:
-    results: list[{{ cookiecutter.__entity_class }}]
+    value: int = 0

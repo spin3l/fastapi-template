@@ -1,59 +1,50 @@
-import dataclasses
-
-from dependency_injector.wiring import inject
 from fastapi import APIRouter, Depends
 
-from app.auth.infrastructure.http.dependencies import require_resource_access
-from app.features.domain.constants import Features
-from app.features.infrastructure.http.dependencies import require_feature
+from app.features.domain import Features
+from app.features.infrastructure.http import require_feature
+from app.groups.infrastructure.scoped import EntityMeta, group_scoped_router
 
 # Sorted separately so the import order doesn't depend on the module name.
 # isort: split
-from app.{{ cookiecutter.module_name }}.domain.{{ cookiecutter.entity_name }} import RESOURCE_TYPE
-from app.{{ cookiecutter.module_name }}.infrastructure.http.dependencies import {{ cookiecutter.__entity_class }}ServiceDep
-from app.{{ cookiecutter.module_name }}.infrastructure.http.schemas import (
-    {{ cookiecutter.__entity_class }}PageResponse,
+from app.{{ cookiecutter.module_name }}.domain import {{ cookiecutter.__entity_class }}, permissions
+
+from .dependencies import get_{{ cookiecutter.entity_name }}_service
+from .schemas import (
     {{ cookiecutter.__entity_class }}Response,
-    {{ cookiecutter.__entity_class }}UpdateRequest,
+    {{ cookiecutter.__entity_class }}Write,
 )
 
+
+def _{{ cookiecutter.entity_name }}(
+    body: {{ cookiecutter.__entity_class }}Write,
+    meta: EntityMeta,
+) -> {{ cookiecutter.__entity_class }}:
+    return {{ cookiecutter.__entity_class }}(
+        name=body.name,
+        value=body.value,
+        **meta,
+    )
+
+
+# Mounted through `router`, imported from this module: nothing to re-export.
+__all__: list[str] = []
+
+
+# Hidden (404) unless the feature flag is on, before any other check.
 router = APIRouter(
-    prefix="/{{ cookiecutter.module_name }}",
-    tags=["{{ cookiecutter.__module_title }}"],
     dependencies=[Depends(require_feature(Features.{{ cookiecutter.module_name.upper() }}))],
 )
 
-
-@router.get("/", response_model={{ cookiecutter.__entity_class }}PageResponse)
-@inject
-async def list_{{ cookiecutter.module_name }}(
-    {{ cookiecutter.entity_name }}_service: {{ cookiecutter.__entity_class }}ServiceDep,
-) -> {{ cookiecutter.__entity_class }}PageResponse:
-    page = await {{ cookiecutter.entity_name }}_service.list_{{ cookiecutter.module_name }}()
-    return {{ cookiecutter.__entity_class }}PageResponse.model_validate(dataclasses.asdict(page))
-
-
-@router.get("/{name}", response_model={{ cookiecutter.__entity_class }}Response)
-@inject
-async def get_{{ cookiecutter.entity_name }}(
-    name: str,
-    {{ cookiecutter.entity_name }}_service: {{ cookiecutter.__entity_class }}ServiceDep,
-) -> {{ cookiecutter.__entity_class }}Response:
-    {{ cookiecutter.entity_name }} = await {{ cookiecutter.entity_name }}_service.get_{{ cookiecutter.entity_name }}(name)
-    return {{ cookiecutter.__entity_class }}Response.model_validate(dataclasses.asdict({{ cookiecutter.entity_name }}))
-
-
-@router.put(
-    "/{name}",
-    response_model={{ cookiecutter.__entity_class }}Response,
-    # Admins, or user admins granted this {{ cookiecutter.entity_name }} (`POST /users/{id}/grants`).
-    dependencies=[Depends(require_resource_access(RESOURCE_TYPE, "name"))],
+# `GET/POST /groups/{group_id}/<module>/`, `GET .../page`, `POST .../bulk-delete` and
+# `GET/PUT/DELETE .../{entity_id}`. Members read; writing needs `Permission.WRITE`.
+router.include_router(
+    group_scoped_router(
+        path="{{ cookiecutter.module_name }}",
+        kind="{{ cookiecutter.entity_name }}",
+        service=get_{{ cookiecutter.entity_name }}_service,
+        write_permission=permissions.Permission.WRITE,
+        write_schema={{ cookiecutter.__entity_class }}Write,
+        response_schema={{ cookiecutter.__entity_class }}Response,
+        to_entity=_{{ cookiecutter.entity_name }},
+    ),
 )
-@inject
-async def update_{{ cookiecutter.entity_name }}(
-    name: str,
-    body: {{ cookiecutter.__entity_class }}UpdateRequest,
-    {{ cookiecutter.entity_name }}_service: {{ cookiecutter.__entity_class }}ServiceDep,
-) -> {{ cookiecutter.__entity_class }}Response:
-    {{ cookiecutter.entity_name }} = await {{ cookiecutter.entity_name }}_service.update_{{ cookiecutter.entity_name }}(name, body.value)
-    return {{ cookiecutter.__entity_class }}Response.model_validate(dataclasses.asdict({{ cookiecutter.entity_name }}))

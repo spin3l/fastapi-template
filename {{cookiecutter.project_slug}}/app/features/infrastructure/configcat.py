@@ -6,7 +6,7 @@ import pydantic
 from configcatclient import configcatoptions, pollingmode
 from configcatclient.configcatclient import ConfigCatClient
 
-from app.features.application.ports.feature_flags import FeatureFlagProvider
+from app.features.application.ports import FeatureFlagProvider
 
 
 def create_configcat_client(

@@ -1,14 +1,15 @@
 import pytest
 
-from app.auth.application.authorization_service import AuthorizationService
-from app.auth.domain.exceptions import (
+from app.auth.application import AuthorizationService
+from app.auth.domain import (
     CannotChangeOwnRoleError,
     ForbiddenError,
     InvalidGrantError,
+    ResourceGrant,
+    Role,
+    User,
     UserNotFoundError,
 )
-from app.auth.domain.roles import ResourceGrant, Role
-from app.auth.domain.user import User
 from tests.fakes import InMemoryResourceGrantRepository, InMemoryUserRepository
 
 pytestmark = pytest.mark.anyio

@@ -1,11 +1,9 @@
-class {{ cookiecutter.__entity_class }}Error(Exception):
+from app.shared.domain import DomainError
+
+
+class {{ cookiecutter.__entity_class }}Error(DomainError):
     message = "{{ cookiecutter.__entity_label }} error"
 
-    def __init__(self, message: str | None = None) -> None:
-        super().__init__(message or self.message)
 
-
-class {{ cookiecutter.__entity_class }}NotFoundError({{ cookiecutter.__entity_class }}Error):
-    def __init__(self, name: str) -> None:
-        super().__init__(f"No {{ cookiecutter.__entity_label }} for '{name}'")
-        self.name = name
+class {{ cookiecutter.__entity_class }}NameTakenError({{ cookiecutter.__entity_class }}Error):
+    message = "This group already has a {{ cookiecutter.__entity_label }} with that name"
