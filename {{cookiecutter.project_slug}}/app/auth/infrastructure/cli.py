@@ -11,7 +11,7 @@ from app.di import Container
 async def make_admin(email: str) -> int:
     container = Container()
     try:
-        authorization = await container.authorization_service.async_()
+        authorization = await container.auth.authorization_service.async_()
         user = await authorization.promote_to_admin(email)
     except UserNotFoundError:
         print(f"No user with email {email!r}; sign up first.", file=sys.stderr)

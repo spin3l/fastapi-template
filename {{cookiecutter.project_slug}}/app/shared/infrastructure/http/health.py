@@ -6,11 +6,9 @@ from fastapi import APIRouter, Depends, responses, status
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncEngine
 
-from app.di import Container
-from app.shared import logs
-from app.shared.http.errors import error_response
-
-READY_TIMEOUT_SECONDS = 2
+from app.shared import config, logs
+from app.shared.infrastructure.di import SharedContainer
+from app.shared.infrastructure.http.errors import error_response
 
 router = APIRouter(include_in_schema=False)
 
@@ -24,11 +22,12 @@ async def health() -> dict[str, str]:
 @router.get("/ready", response_model=None)
 @inject
 async def ready(
-    engine: typing.Annotated[AsyncEngine, Depends(Provide[Container.db_engine])],
+    engine: typing.Annotated[AsyncEngine, Depends(Provide[SharedContainer.db_engine])],
+    settings: typing.Annotated[config.Settings, Depends(Provide[SharedContainer.settings])],
 ) -> responses.Response:
     """Readiness: the database answers, so the instance can take traffic."""
     try:
-        async with asyncio.timeout(READY_TIMEOUT_SECONDS), engine.connect() as connection:
+        async with asyncio.timeout(settings.ready_timeout_seconds), engine.connect() as connection:
             await connection.execute(text("SELECT 1"))
     except Exception as exc:
         logs.logger.warning("readiness_check_failed", error=repr(exc))

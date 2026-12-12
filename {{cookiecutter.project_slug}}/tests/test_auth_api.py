@@ -1,62 +1,31 @@
+"""Sessions, whichever way users sign in: who's signed in, refresh and logout."""
+
 from fastapi.testclient import TestClient
 
-from app.auth.application.ports.google_oauth import GoogleIdentity
-from tests.fakes import FakeGoogleOAuthClient
+from app.auth.infrastructure.security.jwt_token_service import JwtTokenService
+from tests.fakes.auth import SignIn
 
 
-def _register(client: TestClient) -> None:
-    response = client.post(
-        "/auth/register",
-        json={"email": "ada@example.com", "fullName": "Ada", "password": "s3cret-pass"},
-    )
-    assert response.status_code == 201, response.text
+def _refresh_cookie(client: TestClient, tokens: JwtTokenService, user_id: int) -> None:
+    """What signing in leaves in the browser."""
+    client.cookies.set("refresh_token", tokens.issue_refresh(user_id))
 
 
-def _login(client: TestClient) -> str:
-    response = client.post(
-        "/auth/login", data={"username": "ada@example.com", "password": "s3cret-pass"}
-    )
-    assert response.status_code == 200, response.text
-    assert response.json()["token_type"] == "bearer"
-    return str(response.json()["access_token"])
+def test_me(client: TestClient, sign_in: SignIn) -> None:
+    _, headers = sign_in("ada")
 
-
-def test_register_login_and_me(client: TestClient) -> None:
-    _register(client)
-    token = _login(client)
-
-    response = client.get("/auth/me", headers={"Authorization": f"Bearer {token}"})
+    response = client.get("/auth/me", headers=headers)
 
     assert response.status_code == 200
-    assert response.json() == {
+    body = response.json()
+    assert body.pop("lastLoginAt") is not None
+    assert body == {
         "id": 1,
         "email": "ada@example.com",
-        "fullName": "Ada",
+        "fullName": "ada",
         "isActive": True,
         "role": "user",
     }
-
-
-def test_register_duplicate_email_returns_409(client: TestClient) -> None:
-    _register(client)
-
-    response = client.post(
-        "/auth/register",
-        json={"email": "ada@example.com", "fullName": "Ada", "password": "s3cret-pass"},
-    )
-
-    assert response.status_code == 409
-
-
-def test_login_with_wrong_password_returns_401(client: TestClient) -> None:
-    _register(client)
-
-    response = client.post(
-        "/auth/login", data={"username": "ada@example.com", "password": "wrong-pass"}
-    )
-
-    assert response.status_code == 401
-    assert response.headers["WWW-Authenticate"] == "Bearer"
 
 
 def test_me_requires_valid_token(client: TestClient) -> None:
@@ -64,43 +33,39 @@ def test_me_requires_valid_token(client: TestClient) -> None:
     assert client.get("/auth/me", headers={"Authorization": "Bearer nope"}).status_code == 401
 
 
-def test_google_login_redirects_with_state_cookie(client: TestClient) -> None:
-    response = client.get("/auth/google/login", follow_redirects=False)
-
-    assert response.status_code == 307
-    state = response.cookies["google_oauth_state"]
-    assert response.headers["location"].endswith(f"state={state}")
-
-
-def test_google_callback_issues_token(
-    client: TestClient, google_oauth: FakeGoogleOAuthClient
+def test_refresh_cookie_buys_a_new_access_token(
+    client: TestClient,
+    sign_in: SignIn,
+    token_service: JwtTokenService,
 ) -> None:
-    google_oauth.identities["code"] = GoogleIdentity(
-        subject="google-123", email="ada@example.com", email_verified=True, full_name="Ada"
-    )
-    client.get("/auth/google/login", follow_redirects=False)
-    state = client.cookies["google_oauth_state"]
+    user_id, _ = sign_in("ada")
+    _refresh_cookie(client, token_service, user_id)
 
-    response = client.get("/auth/google/callback", params={"code": "code", "state": state})
+    response = client.post("/auth/refresh")
 
     assert response.status_code == 200, response.text
     token = response.json()["access_token"]
     me = client.get("/auth/me", headers={"Authorization": f"Bearer {token}"})
     assert me.json()["email"] == "ada@example.com"
+    # And a fresh cookie, which scripts can't read and other sites can't send.
+    cookie = response.headers["set-cookie"].lower()
+    assert "httponly" in cookie
+    assert "samesite=strict" in cookie
 
 
-def test_google_callback_rejects_state_mismatch(client: TestClient) -> None:
-    client.get("/auth/google/login", follow_redirects=False)
-
-    response = client.get("/auth/google/callback", params={"code": "code", "state": "forged"})
-
-    assert response.status_code == 400
+def test_refresh_without_cookie_returns_401(client: TestClient) -> None:
+    assert client.post("/auth/refresh").status_code == 401
 
 
-def test_google_callback_with_bad_code_returns_401(client: TestClient) -> None:
-    client.get("/auth/google/login", follow_redirects=False)
-    state = client.cookies["google_oauth_state"]
+def test_logout_clears_refresh_cookie(
+    client: TestClient,
+    sign_in: SignIn,
+    token_service: JwtTokenService,
+) -> None:
+    user_id, _ = sign_in("ada")
+    _refresh_cookie(client, token_service, user_id)
 
-    response = client.get("/auth/google/callback", params={"code": "bad", "state": state})
+    response = client.post("/auth/logout")
 
-    assert response.status_code == 401
+    assert response.status_code == 204
+    assert 'refresh_token=""' in response.headers["set-cookie"]

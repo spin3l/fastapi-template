@@ -9,7 +9,7 @@ from app.auth.domain.exceptions import (
 )
 from app.auth.domain.roles import ResourceGrant, Role
 from app.auth.domain.user import User
-from tests.fakes import InMemoryResourceGrantRepository, InMemoryUserRepository
+from tests.fakes.auth import InMemoryResourceGrantRepository, InMemoryUserRepository
 
 pytestmark = pytest.mark.anyio
 

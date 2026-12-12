@@ -1,7 +1,8 @@
 # FastAPI Template
 
 [Cookiecutter](https://cookiecutter.readthedocs.io) template for FastAPI services with a hexagonal
-architecture: auth (password + Google OAuth, JWT), ConfigCat feature flags, async SQLAlchemy +
+architecture: auth (email/password, Google OAuth or both; JWT with refresh cookies), roles and
+groups with per-member permissions, ConfigCat feature flags, async SQLAlchemy +
 Alembic, Docker, and strict checks (ruff, mypy, import-linter, pytest) wired into pre-commit.
 
 ## Usage
@@ -10,8 +11,9 @@ Alembic, Docker, and strict checks (ruff, mypy, import-linter, pytest) wired int
 uvx cookiecutter https://github.com/spin3l/fastapi-template
 ```
 
-You'll be asked for a project name and an example domain module (e.g. `orders` / `order`), which
-names the generated code. Then:
+You'll be asked for a project name, an example domain module (e.g. `orders` / `order`), which
+names the generated code, and how users sign in: `password`, `google` or `both`. The example module
+is data shared within a group, built on the generic group-scoped repository. Then:
 
 ```sh
 cd <project-slug>

@@ -1,21 +1,26 @@
+import datetime
+
 import pydantic
 
 from app.auth.domain.roles import Role
-from app.shared.http.schemas import BaseSchema
+from app.shared.infrastructure.http.schemas import BaseSchema
 
 
+{% if cookiecutter.__password %}
 class UserCreateRequest(BaseSchema):
     email: pydantic.EmailStr
     full_name: str = pydantic.Field(min_length=1, max_length=64)
     password: str = pydantic.Field(min_length=8, max_length=128)
 
 
+{% endif %}
 class UserResponse(BaseSchema):
     id: int
     email: str
     full_name: str
     is_active: bool
     role: Role
+    last_login_at: datetime.datetime | None
 
 
 class RoleUpdateRequest(BaseSchema):

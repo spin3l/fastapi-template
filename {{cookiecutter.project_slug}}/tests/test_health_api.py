@@ -27,7 +27,7 @@ class _FakeEngine:
 
 def _use_engine(client: TestClient, engine: _FakeEngine) -> None:
     app = typing.cast(FastAPI, client.app)
-    app.state.container.db_engine.override(providers.Object(engine))
+    app.state.container.shared.db_engine.override(providers.Object(engine))
 
 
 def test_health_is_ok_without_dependencies(client: TestClient) -> None:

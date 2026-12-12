@@ -1,21 +1,16 @@
-import types
 import typing
 
+{% if cookiecutter.__password %}
+from app.auth.application.ports.attempt_repository import AttemptRepository
+{% endif %}
 from app.auth.application.ports.resource_grant_repository import ResourceGrantRepository
 from app.auth.application.ports.user_repository import UserRepository
+from app.shared.application.ports.unit_of_work import UnitOfWork
 
 
-class UnitOfWork(typing.Protocol):
-    """One transaction per use case: commits on a clean exit, rolls back on an exception."""
-
+class AuthUnitOfWork(UnitOfWork, typing.Protocol):
     users: UserRepository
     grants: ResourceGrantRepository
-
-    async def __aenter__(self) -> typing.Self: ...
-
-    async def __aexit__(
-        self,
-        exc_type: type[BaseException] | None,
-        exc: BaseException | None,
-        traceback: types.TracebackType | None,
-    ) -> None: ...
+{% if cookiecutter.__password %}
+    attempts: AttemptRepository
+{% endif %}

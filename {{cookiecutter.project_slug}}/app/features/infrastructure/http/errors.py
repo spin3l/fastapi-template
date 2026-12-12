@@ -1,7 +1,7 @@
 from fastapi import FastAPI, requests, responses, status
 
 from app.features.domain.exceptions import UnavailableFeatureError
-from app.shared.http.errors import error_response
+from app.shared.infrastructure.http.errors import error_response
 
 
 async def unavailable_feature_handler(_: requests.Request, _exc: Exception) -> responses.Response:

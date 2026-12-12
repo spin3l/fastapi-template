@@ -62,7 +62,13 @@ include_external_packages = true
 [[tool.importlinter.contracts]]
 name = "Hexagonal layers: infrastructure -> application -> domain"
 type = "layers"
-containers = ["app.auth", "app.features", "app.{{ cookiecutter.module_name }}"]
+containers = [
+    "app.auth",
+    "app.features",
+    "app.groups",
+    "app.shared",
+    "app.{{ cookiecutter.module_name }}",
+]
 layers = ["infrastructure", "application", "domain"]
 
 [[tool.importlinter.contracts]]
@@ -73,6 +79,10 @@ source_modules = [
     "app.auth.application",
     "app.features.domain",
     "app.features.application",
+    "app.groups.domain",
+    "app.groups.application",
+    "app.shared.domain",
+    "app.shared.application",
     "app.{{ cookiecutter.module_name }}.domain",
     "app.{{ cookiecutter.module_name }}.application",
 ]
@@ -86,6 +96,46 @@ forbidden_modules = [
     "pwdlib",
     "app.di",
 ]
+
+[[tool.importlinter.contracts]]
+name = "Modules depend downwards (a module never imports one above it)"
+type = "layers"
+layers = [
+    "app.{{ cookiecutter.module_name }}",
+    "app.groups",
+    "app.auth | app.features",
+    "app.shared",
+]
+# `app.di` is the composition root: the CLI, which builds the whole container (and so,
+# indirectly, every module), is the only way back up.
+ignore_imports = [
+    "app.auth.infrastructure.cli -> app.di",
+]
+
+[[tool.importlinter.contracts]]
+name = "Only app.auth touches its persistence; other modules use its ports"
+type = "forbidden"
+source_modules = [
+    "app.features",
+    "app.groups",
+    "app.shared",
+    "app.{{ cookiecutter.module_name }}",
+]
+forbidden_modules = ["app.auth.infrastructure.persistence"]
+# The composition root (`app.di`, reached through the HTTP adapters) picks every adapter.
+allow_indirect_imports = true
+
+[[tool.importlinter.contracts]]
+name = "Only app.groups touches its persistence"
+type = "forbidden"
+source_modules = [
+    "app.auth",
+    "app.features",
+    "app.shared",
+    "app.{{ cookiecutter.module_name }}",
+]
+forbidden_modules = ["app.groups.infrastructure.persistence"]
+allow_indirect_imports = true
 
 [[tool.mypy.overrides]]
 module = ["app.features.infrastructure.configcat"]

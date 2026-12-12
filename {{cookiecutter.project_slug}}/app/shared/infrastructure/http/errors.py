@@ -7,7 +7,8 @@ from fastapi.encoders import jsonable_encoder
 from starlette.exceptions import HTTPException
 
 from app.shared import logs
-from app.shared.http.schemas import BaseSchema
+from app.shared.domain.pagination import InvalidCursorError
+from app.shared.infrastructure.http.schemas import BaseSchema
 
 
 class ErrorResponse(BaseSchema):
@@ -63,7 +64,37 @@ async def unhandled_exception_handler(_: requests.Request, exc: Exception) -> re
     )
 
 
+def register_domain_errors(
+    app: FastAPI,
+    base: type[Exception],
+    status_codes: typing.Mapping[type[Exception], int],
+    *,
+    default: int = status.HTTP_400_BAD_REQUEST,
+    headers: typing.Callable[[int, Exception], typing.Mapping[str, str] | None] | None = None,
+) -> None:
+    """Map a module's domain exceptions (`base` and its subclasses) to responses.
+
+    The status is the first class of the exception's MRO found in `status_codes`, else `default`.
+    The detail is `str(exc)`. `headers` adds headers by status and exception (e.g.
+    `WWW-Authenticate` on 401).
+    """
+
+    async def handler(_: requests.Request, exc: Exception) -> responses.Response:
+        status_code = next(
+            (status_codes[cls] for cls in type(exc).__mro__ if cls in status_codes),
+            default,
+        )
+        return error_response(
+            status_code,
+            str(exc),
+            headers=None if headers is None else headers(status_code, exc),
+        )
+
+    app.add_exception_handler(base, handler)
+
+
 def register_exception_handlers(app: FastAPI) -> None:
+    register_domain_errors(app, InvalidCursorError, {})
     app.add_exception_handler(HTTPException, http_exception_handler)
     app.add_exception_handler(exceptions.RequestValidationError, validation_exception_handler)
     app.add_exception_handler(Exception, unhandled_exception_handler)

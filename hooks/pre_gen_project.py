@@ -10,7 +10,18 @@ MODULE_NAME = "{{ cookiecutter.module_name }}"
 ENTITY_NAME = "{{ cookiecutter.entity_name }}"
 
 # Module names already used by the template, plus names that would shadow imports.
-RESERVED = {"app", "alembic", "auth", "features", "shared", "tests", "di", "main"}
+RESERVED = {
+    "app",
+    "alembic",
+    "auth",
+    "di",
+    "features",
+    "groups",
+    "main",
+    "shared",
+    "tables",
+    "tests",
+}
 IDENTIFIER = re.compile(r"^[a-z][a-z0-9_]*$")
 
 errors = []

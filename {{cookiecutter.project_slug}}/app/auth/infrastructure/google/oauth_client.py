@@ -10,14 +10,9 @@ import pydantic
 from app.auth.application.ports.google_oauth import GoogleIdentity, GoogleOAuthClient
 from app.auth.domain.exceptions import IdentityProviderError
 
-AUTHORIZATION_URL = "https://accounts.google.com/o/oauth2/v2/auth"
-TOKEN_URL = "https://oauth2.googleapis.com/token"
-JWKS_URL = "https://www.googleapis.com/oauth2/v3/certs"
-ISSUERS = ["https://accounts.google.com", "accounts.google.com"]
 
-
-async def create_http_client() -> typing.AsyncIterator[httpx.AsyncClient]:
-    async with httpx.AsyncClient(timeout=10) as client:
+async def create_http_client(timeout_seconds: float) -> typing.AsyncIterator[httpx.AsyncClient]:
+    async with httpx.AsyncClient(timeout=timeout_seconds) as client:
         yield client
 
 
@@ -27,7 +22,15 @@ class GoogleOAuthHttpClient(GoogleOAuthClient):
     client_id: str
     client_secret: pydantic.SecretStr
     redirect_uri: str
-    jwks: jwt.PyJWKClient = dataclasses.field(default_factory=lambda: jwt.PyJWKClient(JWKS_URL))
+    authorization_endpoint: str
+    token_url: str
+    jwks_url: str
+    # The `iss` an ID token may carry.
+    issuers: list[str]
+    jwks: jwt.PyJWKClient = dataclasses.field(init=False)
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "jwks", jwt.PyJWKClient(self.jwks_url))
 
     @typing.override
     def authorization_url(self, state: str) -> str:
@@ -39,13 +42,13 @@ class GoogleOAuthHttpClient(GoogleOAuthClient):
             "state": state,
             "prompt": "select_account",
         }
-        return f"{AUTHORIZATION_URL}?{urllib.parse.urlencode(params)}"
+        return f"{self.authorization_endpoint}?{urllib.parse.urlencode(params)}"
 
     @typing.override
     async def fetch_identity(self, code: str) -> GoogleIdentity:
         try:
             response = await self.http.post(
-                TOKEN_URL,
+                self.token_url,
                 data={
                     "code": code,
                     "client_id": self.client_id,
@@ -66,7 +69,7 @@ class GoogleOAuthHttpClient(GoogleOAuthClient):
                 signing_key.key,
                 algorithms=["RS256"],
                 audience=self.client_id,
-                issuer=ISSUERS,
+                issuer=self.issuers,
                 options={"require": ["sub", "email", "iss", "aud", "exp"]},
             )
         except (httpx.HTTPError, KeyError, jwt.PyJWTError) as exc:
