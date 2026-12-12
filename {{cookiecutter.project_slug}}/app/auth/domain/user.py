@@ -1,8 +1,8 @@
 import dataclasses
 import datetime
 
-from app.auth.domain.exceptions import ForbiddenError, InactiveUserError
-from app.auth.domain.roles import Role
+from .exceptions import ForbiddenError, InactiveUserError
+from .roles import Role
 
 
 @dataclasses.dataclass(slots=True)

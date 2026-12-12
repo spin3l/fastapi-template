@@ -4,15 +4,11 @@ import collections.abc
 
 from dependency_injector import containers, providers
 
-from app.groups.application.access import GroupAccess
-from app.groups.application.ports.resource_access import ResourceAccess
-from app.groups.application.ports.unit_of_work import GroupsUnitOfWork
-from app.groups.application.ports.user_directory import UserDirectory
-from app.groups.application.service import GroupService
-from app.groups.infrastructure.auth.resource_access import AuthResourceAccess
-from app.groups.infrastructure.auth.user_directory import AuthUserDirectory
-from app.groups.infrastructure.persistence.unit_of_work import SqlAlchemyGroupsUnitOfWork
-from app.shared.infrastructure.di import unit_of_work
+from app.groups.application import GroupAccess, GroupService
+from app.groups.application.ports import GroupsUnitOfWork, ResourceAccess, UserDirectory
+from app.groups.infrastructure.auth import AuthResourceAccess, AuthUserDirectory
+from app.groups.infrastructure.persistence import SqlAlchemyGroupsUnitOfWork
+from app.shared.infrastructure import unit_of_work
 
 
 class GroupsContainer(containers.DeclarativeContainer):

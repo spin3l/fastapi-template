@@ -4,7 +4,7 @@ from sqlalchemy import ForeignKey
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import InstrumentedAttribute, Mapped, mapped_column
 
-from app.shared.infrastructure.persistence.columns import IdMixin, TimestampsMixin
+from app.shared.infrastructure.persistence import IdMixin, TimestampsMixin
 
 
 class GroupOwnedRecord[E](IdMixin, TimestampsMixin):

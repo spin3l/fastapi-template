@@ -2,15 +2,16 @@ import collections.abc
 import dataclasses
 import datetime
 
-from app.auth.application.ports.password_hasher import PasswordHasher
-from app.auth.application.ports.unit_of_work import AuthUnitOfWork
-from app.auth.application.service import AuthService, TokenPair, utc_now
-from app.auth.domain.exceptions import (
+from app.auth.application.ports import AuthUnitOfWork, PasswordHasher
+from app.auth.domain import (
     EmailAlreadyRegisteredError,
     InvalidCredentialsError,
     TooManyAttemptsError,
+    User,
+    normalize_email,
 )
-from app.auth.domain.user import User, normalize_email
+
+from .service import AuthService, TokenPair, utc_now
 
 # Sign-ups are limited app-wide, under this one key: behind a proxy or CDN the API has no client
 # address it could trust.

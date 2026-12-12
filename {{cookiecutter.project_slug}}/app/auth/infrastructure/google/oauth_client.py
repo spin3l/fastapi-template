@@ -7,8 +7,8 @@ import httpx
 import jwt
 import pydantic
 
-from app.auth.application.ports.google_oauth import GoogleIdentity, GoogleOAuthClient
-from app.auth.domain.exceptions import IdentityProviderError
+from app.auth.application.ports import GoogleIdentity, GoogleOAuthClient
+from app.auth.domain import IdentityProviderError
 
 
 async def create_http_client(timeout_seconds: float) -> typing.AsyncIterator[httpx.AsyncClient]:

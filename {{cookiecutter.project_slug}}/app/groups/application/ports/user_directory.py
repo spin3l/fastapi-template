@@ -1,7 +1,7 @@
 import collections.abc
 import typing
 
-from app.groups.domain.group import UserProfile
+from app.groups.domain import UserProfile
 
 
 class UserDirectory(typing.Protocol):

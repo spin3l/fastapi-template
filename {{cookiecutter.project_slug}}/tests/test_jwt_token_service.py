@@ -3,9 +3,9 @@ import dataclasses
 import pydantic
 import pytest
 
-from app.auth.application.ports.token_service import TokenSubject
-from app.auth.domain.exceptions import InvalidTokenError
-from app.auth.infrastructure.security.jwt_token_service import JwtTokenService
+from app.auth.application.ports import TokenSubject
+from app.auth.domain import InvalidTokenError
+from app.auth.infrastructure.security import JwtTokenService
 
 
 def test_issued_token_round_trips(token_service: JwtTokenService) -> None:

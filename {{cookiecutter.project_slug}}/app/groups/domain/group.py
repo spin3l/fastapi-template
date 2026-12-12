@@ -1,7 +1,7 @@
 import dataclasses
 import datetime
 
-from app.groups.domain.exceptions import RoleNotFoundError
+from .exceptions import RoleNotFoundError
 
 # Grants for this type (`ResourceGrant.resource_type`) make a user admin a group admin.
 RESOURCE_TYPE = "group"

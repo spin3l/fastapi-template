@@ -2,8 +2,7 @@ from sqlalchemy import ForeignKey, String, UniqueConstraint
 from sqlalchemy.dialects.postgresql import ARRAY
 from sqlalchemy.orm import Mapped, mapped_column
 
-from app.shared.infrastructure.persistence.columns import IdMixin
-from app.shared.infrastructure.persistence.db import Base
+from app.shared.infrastructure.persistence import Base, IdMixin
 
 
 class GroupModel(IdMixin, Base):

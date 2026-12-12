@@ -3,6 +3,8 @@
 import pathlib
 import secrets
 import shutil
+import subprocess
+import sys
 
 PASSWORD = bool("{{ cookiecutter.__password }}")
 GOOGLE = bool("{{ cookiecutter.__google }}")
@@ -34,6 +36,18 @@ for keep, paths in ((PASSWORD, PASSWORD_ONLY), (GOOGLE, GOOGLE_ONLY)):
             shutil.rmtree(path)
         else:
             path.unlink()
+
+# Every package's __init__.py re-exports its modules (scripts/reexports.py). Generated, not
+# templated, since which modules exist depends on the answers. The script needs Python 3.12+.
+reexports = ["scripts/reexports.py"]
+if sys.version_info >= (3, 12):
+    subprocess.run([sys.executable, *reexports], check=True, stdout=subprocess.DEVNULL)
+else:
+    subprocess.run(
+        ["uv", "run", "--no-project", "--python", "3.13", "python", *reexports],
+        check=True,
+        stdout=subprocess.DEVNULL,
+    )
 
 example = pathlib.Path(".env.example")
 env = pathlib.Path(".env")

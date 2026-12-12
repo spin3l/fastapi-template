@@ -1,7 +1,7 @@
 from fastapi.testclient import TestClient
 
-from app.auth.domain.roles import Role
-from tests.fakes.auth import InMemoryUserRepository, SignIn
+from app.auth.domain import Role
+from tests.fakes import InMemoryUserRepository, SignIn
 
 
 def _create_group(client: TestClient, admin: dict[str, str], name: str) -> int:

@@ -3,7 +3,7 @@ import typing
 
 import pydantic
 
-from app.features.application.ports.feature_flags import FeatureFlagProvider
+from app.features.application.ports import FeatureFlagProvider
 
 
 @dataclasses.dataclass

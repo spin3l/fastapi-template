@@ -2,11 +2,11 @@ import collections.abc
 import dataclasses
 import typing
 
-from app.auth.application.ports.user_repository import UserRepository
-from app.auth.domain.exceptions import EmailAlreadyRegisteredError
-from app.auth.domain.user import User
-from app.auth.infrastructure.persistence.orm import UserModel
-from app.shared.infrastructure.persistence.repository import CreateMixin
+from app.auth.application.ports import UserRepository
+from app.auth.domain import EmailAlreadyRegisteredError, User
+from app.shared.infrastructure.persistence import CreateMixin
+
+from .orm import UserModel
 
 
 @dataclasses.dataclass(frozen=True, slots=True)

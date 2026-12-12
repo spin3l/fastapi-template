@@ -1,8 +1,8 @@
 import collections.abc
 import dataclasses
 
-from app.auth.application.ports.unit_of_work import AuthUnitOfWork
-from app.auth.domain.user import User, normalize_email
+from app.auth.application.ports import AuthUnitOfWork
+from app.auth.domain import User, normalize_email
 
 
 @dataclasses.dataclass(frozen=True, slots=True)

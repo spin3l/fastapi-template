@@ -11,8 +11,9 @@ import typing
 import pydantic
 from fastapi import Depends, Query
 
-from app.shared.domain.pagination import Cursor, InvalidCursorError, Page, PageRequest
-from app.shared.infrastructure.http.schemas import BaseSchema
+from app.shared.domain import Cursor, InvalidCursorError, Page, PageRequest
+
+from .schemas import BaseSchema
 
 DEFAULT_LIMIT = 25
 MAX_LIMIT = 100

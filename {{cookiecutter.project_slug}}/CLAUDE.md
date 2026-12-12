@@ -1,9 +1,9 @@
 # {{ cookiecutter.project_name }}
 
 FastAPI + SQLAlchemy (async) + dependency-injector, organized as a **hexagonal architecture**.
-Python 3.13, managed with `uv`. Run `make check` (ruff + import-linter + mypy strict + pytest)
-before considering a change done. A pre-commit hook (`.pre-commit-config.yaml`) runs the same
-checks plus file hygiene on every commit. Fix failures instead of bypassing them with `--no-verify`.
+Python 3.13, managed with `uv`. Run `make check` (re-exports + ruff + import-linter + mypy
+strict + pytest) before considering a change done. A pre-commit hook (`.pre-commit-config.yaml`)
+runs the same checks plus file hygiene on every commit. Fix failures instead of bypassing them with `--no-verify`.
 
 ## Layout
 
@@ -32,6 +32,8 @@ app/
 tests/
   fakes/<module>.py  # in-memory fakes implementing each module's ports and unit of work
   conftest.py        # `client` fixture overrides container providers with fakes
+scripts/
+  reexports.py       # writes every package's __init__.py (`make inits`)
 ```
 
 ## Modules
@@ -54,8 +56,17 @@ shared
 
 - **Dependencies point inwards:** `infrastructure → application → domain`. Domain and application
   never import fastapi, sqlalchemy, httpx, jwt, pwdlib, configcatclient, dependency_injector or `app.di`.
-- **No `__init__.py` files.** `app/` and `tests/` are PEP 420 namespace packages; mypy
-  (`explicit_package_bases`), pytest (`pythonpath = ["."]`) and import-linter are configured for it.
+- **`__init__.py` files are generated, never hand-written.** `scripts/reexports.py` (`make
+  inits`; the hook runs it after every edit, `make lint` checks it) gives each package an
+  `__init__.py` re-exporting the public names of the modules directly in it. To change what a
+  module exports, give it an `__all__`; lowercase variables (`router`, `logger`) are never
+  re-exported unless listed there. `app/__init__.py` stays empty and `app/alembic/` has none
+  (`[tool.reexports]` in `pyproject.toml`).
+- **Imports:** import from the package, not the file: `from app.auth.domain import User`, not
+  `from app.auth.domain.user import User`. Inside a package, import its sibling modules
+  relatively (`from .orm import UserModel`), and anything from a package above it by its full
+  module path (`from app.auth.infrastructure.di import AuthContainer`), never through that
+  package's `__init__.py`: it is still half-imported at that point (circular import).
 - **Ports are `typing.Protocol`** with plain names (`UserRepository`, not `IUserRepository`).
   Adapters subclass the port explicitly and mark methods with `@typing.override`.
 - **Adapters are `@dataclasses.dataclass(frozen=True, slots=True)`** with their dependencies as

@@ -4,11 +4,12 @@ import typing
 
 from sqlalchemy import select
 
-from app.groups.application.ports.group_scoped_repository import GroupScopedRepository
-from app.groups.domain.group_owned import GroupOwned
-from app.groups.infrastructure.scoped.record import GroupOwnedRecord
-from app.shared.domain.pagination import Page, PageRequest
-from app.shared.infrastructure.persistence.repository import GenericRepository
+from app.groups.application.ports import GroupScopedRepository
+from app.groups.domain import GroupOwned
+from app.shared.domain import Page, PageRequest
+from app.shared.infrastructure.persistence import GenericRepository
+
+from .record import GroupOwnedRecord
 
 
 @dataclasses.dataclass(frozen=True, slots=True)

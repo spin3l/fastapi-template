@@ -12,12 +12,11 @@ import pydantic
 import pytest
 from fastapi.testclient import TestClient
 
-from app.auth.domain.roles import Role
-from app.auth.infrastructure.security.jwt_token_service import JwtTokenService
-from app.features.domain.constants import Features
-from app.shared.config import Settings
-from tests.fakes.auth import InMemoryUserRepository, SignIn
-from tests.fakes.features import FakeFeatureFlags
+from app.auth.domain import Role
+from app.auth.infrastructure.security import JwtTokenService
+from app.features.domain import Features
+from app.shared import Settings
+from tests.fakes import FakeFeatureFlags, InMemoryUserRepository, SignIn
 
 # Anyone, signed in or not.
 # `/health` and `/ready` are public too, but left out of the OpenAPI schema the sweep reads.

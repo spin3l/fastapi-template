@@ -1,6 +1,6 @@
 import typing
 
-from app.auth.domain.user import User
+from app.auth.domain import User
 
 
 class ResourceAccess(typing.Protocol):

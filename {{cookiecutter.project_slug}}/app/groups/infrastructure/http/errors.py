@@ -1,7 +1,7 @@
 from fastapi import FastAPI, status
 
 from app.groups.domain import exceptions
-from app.shared.infrastructure.http.errors import register_domain_errors
+from app.shared.infrastructure.http import register_domain_errors
 
 _STATUS_CODES: dict[type[Exception], int] = {
     exceptions.GroupNotFoundError: status.HTTP_404_NOT_FOUND,

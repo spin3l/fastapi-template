@@ -1,10 +1,11 @@
 import dataclasses
 import typing
 
-from app.auth.application.ports.resource_grant_repository import ResourceGrantRepository
-from app.auth.domain.roles import ResourceGrant
-from app.auth.infrastructure.persistence.orm import ResourceGrantModel
-from app.shared.infrastructure.persistence.repository import GenericRepository
+from app.auth.application.ports import ResourceGrantRepository
+from app.auth.domain import ResourceGrant
+from app.shared.infrastructure.persistence import GenericRepository
+
+from .orm import ResourceGrantModel
 
 
 @dataclasses.dataclass(frozen=True, slots=True)

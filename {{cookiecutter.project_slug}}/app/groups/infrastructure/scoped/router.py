@@ -6,13 +6,11 @@ import typing
 
 from fastapi import APIRouter, Depends, status
 
-from app.auth.infrastructure.http.dependencies import CurrentUserDep
-from app.groups.application.scoped import GroupScopedService
-from app.groups.domain.group_owned import GroupOwned
-from app.groups.infrastructure.http.dependencies import require_group_access
-from app.groups.infrastructure.http.schemas import BulkDeleteRequest, DeletedResponse
-from app.shared.infrastructure.http.pagination import CursorPage, PageRequestDep
-from app.shared.infrastructure.http.schemas import BaseSchema
+from app.auth.infrastructure.http import CurrentUserDep
+from app.groups.application import GroupScopedService
+from app.groups.domain import GroupOwned
+from app.groups.infrastructure.http import BulkDeleteRequest, DeletedResponse, require_group_access
+from app.shared.infrastructure.http import BaseSchema, CursorPage, PageRequestDep
 
 Service = GroupScopedService[typing.Any, typing.Any]
 

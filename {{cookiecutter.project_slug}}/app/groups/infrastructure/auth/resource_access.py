@@ -1,12 +1,10 @@
 import dataclasses
 import typing
 
-from app.auth.application.authorization_service import AuthorizationService
-from app.auth.domain.exceptions import ForbiddenError
-from app.auth.domain.roles import ResourceGrant
-from app.auth.domain.user import User
-from app.groups.application.ports.resource_access import ResourceAccess
-from app.groups.domain.group import RESOURCE_TYPE
+from app.auth.application import AuthorizationService
+from app.auth.domain import ForbiddenError, ResourceGrant, User
+from app.groups.application.ports import ResourceAccess
+from app.groups.domain import RESOURCE_TYPE
 
 
 @dataclasses.dataclass(frozen=True, slots=True)

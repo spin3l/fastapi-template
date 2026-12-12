@@ -5,15 +5,15 @@ import typing
 
 from sqlalchemy import select
 
-from app.groups.application.ports.group_repository import GroupRepository
-from app.groups.domain.exceptions import GroupNameTakenError, RoleNameTakenError
-from app.groups.domain.group import Group, GroupRole, Membership
-from app.groups.infrastructure.persistence.orm import (
+from app.groups.application.ports import GroupRepository
+from app.groups.domain import Group, GroupNameTakenError, GroupRole, Membership, RoleNameTakenError
+from app.shared.infrastructure.persistence import GenericRepository
+
+from .orm import (
     GroupMemberModel,
     GroupModel,
     GroupRoleModel,
 )
-from app.shared.infrastructure.persistence.repository import GenericRepository
 
 
 @dataclasses.dataclass(frozen=True, slots=True)

@@ -3,10 +3,9 @@
 import pytest
 from fastapi.testclient import TestClient
 
-from app.auth.domain.roles import Role
-from app.features.domain.constants import Features
-from tests.fakes.auth import SignIn
-from tests.fakes.features import FakeFeatureFlags
+from app.auth.domain import Role
+from app.features.domain import Features
+from tests.fakes import FakeFeatureFlags, SignIn
 
 # Sorted separately so the import order doesn't depend on the module name.
 # isort: split

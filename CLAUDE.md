@@ -19,6 +19,12 @@ to code there. Follow those rules when editing template code.
 - Rendered imports must be **sorted for any module/entity name**. Put imports whose path contains
   `module_name` after the others, behind `# isort: split` (see `app/di.py`), or import from a
   fixed prefix (`from app.<module>.domain import exceptions`) so name order can't matter.
+- Don't add `__init__.py` files to the template: `hooks/post_gen_project.py` runs
+  `scripts/reexports.py` in the generated project, since which modules exist depends on the
+  answers. Import from packages (`from app.auth.domain import User`), sibling modules relatively
+  (`from .orm import UserModel`); see the generated `CLAUDE.md`. Names that only one sign-in
+  method has go on their own lines of a shared parenthesized import, between `{% if %}` and
+  `{% endif %}`, not in a second import from the same package (ruff would merge them).
 - `uv.lock` is templated (project name only). After changing dependencies, regenerate a project,
   run `uv lock` there, and copy the lockfile back with the `{{ cookiecutter.project_slug }}` name
   restored.

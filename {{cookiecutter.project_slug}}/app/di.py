@@ -9,15 +9,15 @@ import types
 from dependency_injector import containers, providers
 
 import app.tables  # noqa: F401  (every table in `Base.metadata`, so foreign keys resolve)
-from app.auth.infrastructure.di import AuthContainer
-from app.features.infrastructure.di import FeaturesContainer
-from app.groups.infrastructure.di import GroupsContainer
-from app.shared.infrastructure.di import SharedContainer
+from app.auth.infrastructure import AuthContainer
+from app.features.infrastructure import FeaturesContainer
+from app.groups.infrastructure import GroupsContainer
+from app.shared.infrastructure import SharedContainer
 
 # Sorted separately so the import order doesn't depend on the module name.
 # isort: split
 from app.{{ cookiecutter.module_name }}.domain import permissions as {{ cookiecutter.module_name }}_permissions
-from app.{{ cookiecutter.module_name }}.infrastructure.di import {{ cookiecutter.__module_class }}Container
+from app.{{ cookiecutter.module_name }}.infrastructure import {{ cookiecutter.__module_class }}Container
 
 # What a group's members may be given; each module that checks permissions defines its own.
 KNOWN_PERMISSIONS = frozenset({{ cookiecutter.module_name }}_permissions.Permission)

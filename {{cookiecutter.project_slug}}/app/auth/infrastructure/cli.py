@@ -4,7 +4,7 @@ import argparse
 import asyncio
 import sys
 
-from app.auth.domain.exceptions import UserNotFoundError
+from app.auth.domain import UserNotFoundError
 from app.di import Container
 
 

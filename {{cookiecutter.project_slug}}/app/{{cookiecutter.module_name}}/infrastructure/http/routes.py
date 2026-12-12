@@ -1,15 +1,15 @@
 from fastapi import APIRouter, Depends
 
-from app.features.domain.constants import Features
-from app.features.infrastructure.http.dependencies import require_feature
-from app.groups.infrastructure.scoped.router import EntityMeta, group_scoped_router
+from app.features.domain import Features
+from app.features.infrastructure.http import require_feature
+from app.groups.infrastructure.scoped import EntityMeta, group_scoped_router
 
 # Sorted separately so the import order doesn't depend on the module name.
 # isort: split
-from app.{{ cookiecutter.module_name }}.domain import permissions
-from app.{{ cookiecutter.module_name }}.domain.{{ cookiecutter.entity_name }} import {{ cookiecutter.__entity_class }}
-from app.{{ cookiecutter.module_name }}.infrastructure.http.dependencies import get_{{ cookiecutter.entity_name }}_service
-from app.{{ cookiecutter.module_name }}.infrastructure.http.schemas import (
+from app.{{ cookiecutter.module_name }}.domain import {{ cookiecutter.__entity_class }}, permissions
+
+from .dependencies import get_{{ cookiecutter.entity_name }}_service
+from .schemas import (
     {{ cookiecutter.__entity_class }}Response,
     {{ cookiecutter.__entity_class }}Write,
 )
@@ -24,6 +24,10 @@ def _{{ cookiecutter.entity_name }}(
         value=body.value,
         **meta,
     )
+
+
+# Mounted through `router`, imported from this module: nothing to re-export.
+__all__: list[str] = []
 
 
 # Hidden (404) unless the feature flag is on, before any other check.

@@ -5,8 +5,8 @@ import typing
 import jwt
 import pydantic
 
-from app.auth.application.ports.token_service import TokenService, TokenSubject
-from app.auth.domain.exceptions import InvalidTokenError
+from app.auth.application.ports import TokenService, TokenSubject
+from app.auth.domain import InvalidTokenError
 
 ACCESS = "access"
 REFRESH = "refresh"

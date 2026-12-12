@@ -1,11 +1,11 @@
 import typing
 
-from app.groups.application.ports.group_scoped_repository import GroupScopedRepository
-from app.shared.application.ports.unit_of_work import UnitOfWork
+from app.groups.application.ports import GroupScopedRepository
+from app.shared.application.ports import UnitOfWork
 
 # Sorted separately so the import order doesn't depend on the module name.
 # isort: split
-from app.{{ cookiecutter.module_name }}.domain.{{ cookiecutter.entity_name }} import {{ cookiecutter.__entity_class }}
+from app.{{ cookiecutter.module_name }}.domain import {{ cookiecutter.__entity_class }}
 
 
 class {{ cookiecutter.__module_class }}UnitOfWork(UnitOfWork, typing.Protocol):

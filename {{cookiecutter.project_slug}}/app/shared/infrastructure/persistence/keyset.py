@@ -8,7 +8,7 @@ from sqlalchemy import Select, func, select, tuple_
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import InstrumentedAttribute
 
-from app.shared.domain.pagination import Cursor, InvalidCursorError, Page, PageRequest, paginate
+from app.shared.domain import Cursor, InvalidCursorError, Page, PageRequest, paginate
 
 SortColumns = collections.abc.Sequence[InstrumentedAttribute[typing.Any]]
 

@@ -7,32 +7,38 @@ import httpx
 {% endif %}
 from dependency_injector import containers, providers
 
-from app.auth.application.authorization_service import AuthorizationService
+from app.auth.application import (
+    AuthorizationService,
+    AuthService,
 {% if cookiecutter.__google %}
-from app.auth.application.google_login import GoogleLoginService
+    GoogleLoginService,
 {% endif %}
 {% if cookiecutter.__password %}
-from app.auth.application.password_login import PasswordLoginService
+    PasswordLoginService,
 {% endif %}
+    UserLookup,
+)
+from app.auth.application.ports import (
+    AuthUnitOfWork,
 {% if cookiecutter.__google %}
-from app.auth.application.ports.google_oauth import GoogleOAuthClient
+    GoogleOAuthClient,
 {% endif %}
 {% if cookiecutter.__password %}
-from app.auth.application.ports.password_hasher import PasswordHasher
+    PasswordHasher,
 {% endif %}
-from app.auth.application.ports.token_service import TokenService
-from app.auth.application.ports.unit_of_work import AuthUnitOfWork
-from app.auth.application.service import AuthService
-from app.auth.application.user_lookup import UserLookup
+    TokenService,
+)
 {% if cookiecutter.__google %}
-from app.auth.infrastructure.google.oauth_client import GoogleOAuthHttpClient, create_http_client
+from app.auth.infrastructure.google import GoogleOAuthHttpClient, create_http_client
 {% endif %}
-from app.auth.infrastructure.persistence.unit_of_work import SqlAlchemyAuthUnitOfWork
-from app.auth.infrastructure.security.jwt_token_service import JwtTokenService
+from app.auth.infrastructure.persistence import SqlAlchemyAuthUnitOfWork
+from app.auth.infrastructure.security import (
+    JwtTokenService,
 {% if cookiecutter.__password %}
-from app.auth.infrastructure.security.password_hasher import PwdlibPasswordHasher
+    PwdlibPasswordHasher,
 {% endif %}
-from app.shared.infrastructure.di import unit_of_work
+)
+from app.shared.infrastructure import unit_of_work
 
 
 class AuthContainer(containers.DeclarativeContainer):

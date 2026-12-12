@@ -3,22 +3,25 @@ import typing
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.auth.application.ports import (
 {% if cookiecutter.__password %}
-from app.auth.application.ports.attempt_repository import AttemptRepository
+    AttemptRepository,
 {% endif %}
-from app.auth.application.ports.resource_grant_repository import ResourceGrantRepository
-from app.auth.application.ports.unit_of_work import AuthUnitOfWork
-from app.auth.application.ports.user_repository import UserRepository
+    AuthUnitOfWork,
+    ResourceGrantRepository,
+    UserRepository,
+)
+from app.shared.infrastructure.persistence import SqlAlchemyUnitOfWork
+
 {% if cookiecutter.__password %}
-from app.auth.infrastructure.persistence.sqlalchemy_attempt_repository import (
+from .sqlalchemy_attempt_repository import (
     SqlAlchemyAttemptRepository,
 )
 {% endif %}
-from app.auth.infrastructure.persistence.sqlalchemy_grant_repository import (
+from .sqlalchemy_grant_repository import (
     SqlAlchemyResourceGrantRepository,
 )
-from app.auth.infrastructure.persistence.sqlalchemy_repository import SqlAlchemyUserRepository
-from app.shared.infrastructure.persistence.unit_of_work import SqlAlchemyUnitOfWork
+from .sqlalchemy_repository import SqlAlchemyUserRepository
 
 
 @dataclasses.dataclass(slots=True)

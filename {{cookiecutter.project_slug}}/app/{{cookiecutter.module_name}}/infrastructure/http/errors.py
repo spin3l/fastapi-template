@@ -1,6 +1,6 @@
 from fastapi import FastAPI, status
 
-from app.shared.infrastructure.http.errors import register_domain_errors
+from app.shared.infrastructure.http import register_domain_errors
 
 # Sorted separately so the import order doesn't depend on the module name.
 # isort: split

@@ -1,9 +1,8 @@
 import pytest
 
-from app.auth.application.service import AuthService
-from app.auth.domain.exceptions import InactiveUserError, InvalidTokenError
-from app.auth.domain.user import User
-from tests.fakes.auth import InMemoryUserRepository
+from app.auth.application import AuthService
+from app.auth.domain import InactiveUserError, InvalidTokenError, User
+from tests.fakes import InMemoryUserRepository
 
 pytestmark = pytest.mark.anyio
 

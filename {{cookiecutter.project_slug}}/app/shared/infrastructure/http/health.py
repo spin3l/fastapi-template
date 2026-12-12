@@ -8,7 +8,11 @@ from sqlalchemy.ext.asyncio import AsyncEngine
 
 from app.shared import config, logs
 from app.shared.infrastructure.di import SharedContainer
-from app.shared.infrastructure.http.errors import error_response
+
+from .errors import error_response
+
+# Mounted through `router`, imported from this module: nothing to re-export.
+__all__: list[str] = []
 
 router = APIRouter(include_in_schema=False)
 

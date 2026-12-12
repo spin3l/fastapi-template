@@ -1,7 +1,7 @@
 from fastapi.testclient import TestClient
 
-from app.auth.domain.roles import Role
-from tests.fakes.auth import SignIn
+from app.auth.domain import Role
+from tests.fakes import SignIn
 
 
 def test_admin_sets_role(client: TestClient, sign_in: SignIn) -> None:

@@ -44,9 +44,9 @@ from sqlalchemy import ColumnElement, Select, delete, func, inspect, select, tup
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.shared.domain.exceptions import DomainError
-from app.shared.domain.pagination import Page, PageRequest
-from app.shared.infrastructure.persistence.keyset import SortColumns, keyset_page
+from app.shared.domain import DomainError, Page, PageRequest
+
+from .keyset import SortColumns, keyset_page
 
 type Where = ColumnElement[bool]
 

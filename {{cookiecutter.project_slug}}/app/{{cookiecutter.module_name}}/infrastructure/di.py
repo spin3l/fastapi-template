@@ -4,12 +4,12 @@ import operator
 
 from dependency_injector import containers, providers
 
-from app.groups.application.scoped import GroupScopedService
-from app.shared.infrastructure.di import unit_of_work
+from app.groups.application import GroupScopedService
+from app.shared.infrastructure import unit_of_work
 
 # Sorted separately so the import order doesn't depend on the module name.
 # isort: split
-from app.{{ cookiecutter.module_name }}.infrastructure.persistence.unit_of_work import (
+from app.{{ cookiecutter.module_name }}.infrastructure.persistence import (
     SqlAlchemy{{ cookiecutter.__module_class }}UnitOfWork,
 )
 

@@ -2,10 +2,10 @@ import collections.abc
 import dataclasses
 import typing
 
-from app.auth.application.user_lookup import UserLookup
-from app.auth.domain.user import User
-from app.groups.application.ports.user_directory import UserDirectory
-from app.groups.domain.group import UserProfile
+from app.auth.application import UserLookup
+from app.auth.domain import User
+from app.groups.application.ports import UserDirectory
+from app.groups.domain import UserProfile
 
 
 def _profile(user: User) -> UserProfile:

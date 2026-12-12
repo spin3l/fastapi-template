@@ -3,10 +3,10 @@ import typing
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.groups.application.ports.group_repository import GroupRepository
-from app.groups.application.ports.unit_of_work import GroupsUnitOfWork
-from app.groups.infrastructure.persistence.sqlalchemy_repository import SqlAlchemyGroupRepository
-from app.shared.infrastructure.persistence.unit_of_work import SqlAlchemyUnitOfWork
+from app.groups.application.ports import GroupRepository, GroupsUnitOfWork
+from app.shared.infrastructure.persistence import SqlAlchemyUnitOfWork
+
+from .sqlalchemy_repository import SqlAlchemyGroupRepository
 
 
 @dataclasses.dataclass(slots=True)

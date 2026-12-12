@@ -1,7 +1,7 @@
 import collections.abc
 import typing
 
-from app.groups.domain.group import Group, GroupRole, Membership
+from app.groups.domain import Group, GroupRole, Membership
 
 
 class GroupRepository(typing.Protocol):

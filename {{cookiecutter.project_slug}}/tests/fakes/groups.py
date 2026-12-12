@@ -4,14 +4,18 @@ import datetime
 import itertools
 import typing
 
-from app.groups.application.ports.group_repository import GroupRepository
-from app.groups.application.ports.group_scoped_repository import GroupScopedRepository
-from app.groups.application.ports.unit_of_work import GroupsUnitOfWork
-from app.groups.domain.exceptions import GroupNameTakenError, RoleNameTakenError
-from app.groups.domain.group import Group, GroupRole, Membership
-from app.groups.domain.group_owned import GroupOwned
-from app.shared.domain.pagination import Page, PageRequest, paginate_list
-from tests.fakes.shared import InMemoryUnitOfWork
+from app.groups.application.ports import GroupRepository, GroupScopedRepository, GroupsUnitOfWork
+from app.groups.domain import (
+    Group,
+    GroupNameTakenError,
+    GroupOwned,
+    GroupRole,
+    Membership,
+    RoleNameTakenError,
+)
+from app.shared.domain import Page, PageRequest, paginate_list
+
+from .shared import InMemoryUnitOfWork
 
 
 @dataclasses.dataclass

@@ -1,4 +1,4 @@
-.PHONY: dev test lint format typecheck check hooks pre-commit migrate migration admin db up down
+.PHONY: dev test lint format inits typecheck check hooks pre-commit migrate migration admin db up down
 
 dev:
 	uv run uvicorn app.main:create_app --factory --reload
@@ -7,12 +7,17 @@ test:
 	uv run pytest
 
 lint:
+	uv run python scripts/reexports.py --check
 	uv run ruff check .
 	uv run lint-imports
 
 format:
 	uv run ruff format .
 	uv run ruff check --fix .
+
+# Regenerate every package's __init__.py (re-exports its modules' public names).
+inits:
+	uv run python scripts/reexports.py
 
 typecheck:
 	uv run mypy app tests

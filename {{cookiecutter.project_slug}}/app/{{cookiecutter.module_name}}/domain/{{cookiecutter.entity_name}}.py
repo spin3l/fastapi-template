@@ -1,6 +1,6 @@
 import dataclasses
 
-from app.groups.domain.group_owned import GroupOwned
+from app.groups.domain import GroupOwned
 
 
 @dataclasses.dataclass(kw_only=True, slots=True)

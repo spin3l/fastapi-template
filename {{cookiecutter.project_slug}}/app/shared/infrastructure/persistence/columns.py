@@ -6,7 +6,7 @@ from sqlalchemy import Column, DateTime, ForeignKey, Table, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import Mapped, mapped_column
 
-from app.shared.infrastructure.persistence.db import Base
+from .db import Base
 
 
 def utc_now() -> datetime.datetime:

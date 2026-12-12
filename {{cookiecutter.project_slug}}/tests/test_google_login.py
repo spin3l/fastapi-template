@@ -3,11 +3,10 @@
 import pytest
 from fastapi.testclient import TestClient
 
-from app.auth.application.google_login import GoogleLoginService
-from app.auth.application.ports.google_oauth import GoogleIdentity
-from app.auth.domain.exceptions import UnverifiedEmailError
-from app.auth.domain.user import User
-from tests.fakes.auth import FakeGoogleOAuthClient, InMemoryUserRepository
+from app.auth.application import GoogleLoginService
+from app.auth.application.ports import GoogleIdentity
+from app.auth.domain import UnverifiedEmailError, User
+from tests.fakes import FakeGoogleOAuthClient, InMemoryUserRepository
 
 
 def _identity(email_verified: bool = True) -> GoogleIdentity:

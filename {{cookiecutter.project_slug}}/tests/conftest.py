@@ -6,22 +6,26 @@ from dependency_injector import providers
 from fastapi.testclient import TestClient
 
 from app import di
-from app.auth.application.authorization_service import AuthorizationService
+from app.auth.application import (
+    AuthorizationService,
+    AuthService,
 {% if cookiecutter.__google %}
-from app.auth.application.google_login import GoogleLoginService
+    GoogleLoginService,
 {% endif %}
 {% if cookiecutter.__password %}
-from app.auth.application.password_login import PasswordLoginService
+    PasswordLoginService,
 {% endif %}
-from app.auth.application.service import AuthService
-from app.auth.infrastructure.security.jwt_token_service import JwtTokenService
+)
+from app.auth.infrastructure.security import JwtTokenService
 from app.main import create_app
-from app.shared.config import Settings
-from tests.fakes.auth import (
+from app.shared import Settings
+from tests.fakes import (
     FakeAuthUnitOfWork,
+    FakeFeatureFlags,
 {% if cookiecutter.__google %}
     FakeGoogleOAuthClient,
 {% endif %}
+    FakeGroupsUnitOfWork,
 {% if cookiecutter.__password %}
     FakePasswordHasher,
 {% endif %}
@@ -30,12 +34,10 @@ from tests.fakes.auth import (
     SignIn,
     make_sign_in,
 )
-from tests.fakes.features import FakeFeatureFlags
-from tests.fakes.groups import FakeGroupsUnitOfWork
 
 # Sorted separately so the import order doesn't depend on the module name.
 # isort: split
-from tests.fakes.{{ cookiecutter.module_name }} import Fake{{ cookiecutter.__module_class }}UnitOfWork
+from tests.fakes import Fake{{ cookiecutter.__module_class }}UnitOfWork
 
 
 @pytest.fixture

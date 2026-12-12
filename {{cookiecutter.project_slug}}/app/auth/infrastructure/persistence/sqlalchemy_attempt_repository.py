@@ -2,9 +2,10 @@ import dataclasses
 import datetime
 import typing
 
-from app.auth.application.ports.attempt_repository import AttemptRepository
-from app.auth.infrastructure.persistence.orm import AttemptModel
-from app.shared.infrastructure.persistence.repository import GenericRepository
+from app.auth.application.ports import AttemptRepository
+from app.shared.infrastructure.persistence import GenericRepository
+
+from .orm import AttemptModel
 
 
 @dataclasses.dataclass(frozen=True, slots=True)

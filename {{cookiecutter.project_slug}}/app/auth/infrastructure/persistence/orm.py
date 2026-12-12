@@ -3,10 +3,8 @@ import datetime
 from sqlalchemy import DateTime, ForeignKey, String
 from sqlalchemy.orm import Mapped, mapped_column
 
-from app.auth.domain.roles import ResourceGrant, Role
-from app.auth.domain.user import User
-from app.shared.infrastructure.persistence.columns import IdMixin
-from app.shared.infrastructure.persistence.db import Base
+from app.auth.domain import ResourceGrant, Role, User
+from app.shared.infrastructure.persistence import Base, IdMixin
 
 
 class UserModel(IdMixin, Base):

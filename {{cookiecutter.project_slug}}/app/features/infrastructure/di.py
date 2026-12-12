@@ -3,8 +3,9 @@
 from configcatclient.configcatclient import ConfigCatClient
 from dependency_injector import containers, providers
 
-from app.features.application.ports.feature_flags import FeatureFlagProvider
-from app.features.infrastructure.configcat import ConfigCatFeatureFlags, create_configcat_client
+from app.features.application.ports import FeatureFlagProvider
+
+from .configcat import ConfigCatFeatureFlags, create_configcat_client
 
 
 class FeaturesContainer(containers.DeclarativeContainer):

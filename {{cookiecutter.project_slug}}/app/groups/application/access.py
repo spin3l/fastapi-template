@@ -1,11 +1,9 @@
 import collections.abc
 import dataclasses
 
-from app.auth.domain.exceptions import ForbiddenError
-from app.auth.domain.user import User
-from app.groups.application.ports.resource_access import ResourceAccess
-from app.groups.application.ports.unit_of_work import GroupsUnitOfWork
-from app.groups.domain.exceptions import GroupNotFoundError
+from app.auth.domain import ForbiddenError, User
+from app.groups.application.ports import GroupsUnitOfWork, ResourceAccess
+from app.groups.domain import GroupNotFoundError
 
 
 @dataclasses.dataclass(frozen=True, slots=True)

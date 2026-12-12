@@ -9,11 +9,10 @@ import collections.abc
 import dataclasses
 import typing
 
-from app.groups.application.ports.group_scoped_repository import GroupScopedRepository
-from app.groups.domain.exceptions import EntityNotFoundError, InvalidRelationError
-from app.groups.domain.group_owned import GroupOwned
-from app.shared.application.ports.unit_of_work import UnitOfWork
-from app.shared.domain.pagination import Page, PageRequest
+from app.groups.application.ports import GroupScopedRepository
+from app.groups.domain import EntityNotFoundError, GroupOwned, InvalidRelationError
+from app.shared.application.ports import UnitOfWork
+from app.shared.domain import Page, PageRequest
 
 
 @dataclasses.dataclass(frozen=True, slots=True)

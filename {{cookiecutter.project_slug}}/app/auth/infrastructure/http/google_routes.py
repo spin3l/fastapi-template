@@ -5,12 +5,13 @@ from dependency_injector.wiring import Provide, inject
 from fastapi import APIRouter, Cookie, Depends, Request, Response
 from fastapi.responses import RedirectResponse
 
-from app.auth.application.google_login import GoogleLoginService
-from app.auth.domain.exceptions import InvalidOAuthStateError
+from app.auth.application import GoogleLoginService
+from app.auth.domain import InvalidOAuthStateError
 from app.auth.infrastructure.di import AuthContainer
-from app.auth.infrastructure.http.dependencies import SettingsDep
-from app.auth.infrastructure.http.routes import token_response
-from app.auth.infrastructure.http.schemas import TokenResponse
+
+from .dependencies import SettingsDep
+from .routes import token_response
+from .schemas import TokenResponse
 
 GOOGLE_STATE_COOKIE = "google_oauth_state"
 
@@ -18,6 +19,9 @@ GoogleLoginDep = typing.Annotated[
     GoogleLoginService,
     Depends(Provide[AuthContainer.google_login]),
 ]
+
+# Mounted through `router`, imported from this module: nothing to re-export.
+__all__: list[str] = []
 
 router = APIRouter(
     prefix="/auth/google",

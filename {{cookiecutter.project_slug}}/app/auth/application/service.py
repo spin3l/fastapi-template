@@ -2,10 +2,8 @@ import collections.abc
 import dataclasses
 import datetime
 
-from app.auth.application.ports.token_service import TokenService, TokenSubject
-from app.auth.application.ports.unit_of_work import AuthUnitOfWork
-from app.auth.domain.exceptions import InvalidTokenError
-from app.auth.domain.user import User
+from app.auth.application.ports import AuthUnitOfWork, TokenService, TokenSubject
+from app.auth.domain import InvalidTokenError, User
 
 
 def utc_now() -> datetime.datetime:

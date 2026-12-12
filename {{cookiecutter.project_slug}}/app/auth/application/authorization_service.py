@@ -1,15 +1,17 @@
 import collections.abc
 import dataclasses
 
-from app.auth.application.ports.unit_of_work import AuthUnitOfWork
-from app.auth.domain.exceptions import (
+from app.auth.application.ports import AuthUnitOfWork
+from app.auth.domain import (
     CannotChangeOwnRoleError,
     ForbiddenError,
     InvalidGrantError,
+    ResourceGrant,
+    Role,
+    User,
     UserNotFoundError,
+    normalize_email,
 )
-from app.auth.domain.roles import ResourceGrant, Role
-from app.auth.domain.user import User, normalize_email
 
 
 @dataclasses.dataclass(frozen=True, slots=True)

@@ -1,8 +1,8 @@
 import collections.abc
 import typing
 
-from app.groups.domain.group_owned import GroupOwned
-from app.shared.domain.pagination import Page, PageRequest
+from app.groups.domain import GroupOwned
+from app.shared.domain import Page, PageRequest
 
 
 class GroupScopedRepository[E: GroupOwned](typing.Protocol):

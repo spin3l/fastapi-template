@@ -2,8 +2,8 @@
 
 from fastapi.testclient import TestClient
 
-from app.auth.infrastructure.security.jwt_token_service import JwtTokenService
-from tests.fakes.auth import SignIn
+from app.auth.infrastructure.security import JwtTokenService
+from tests.fakes import SignIn
 
 
 def _refresh_cookie(client: TestClient, tokens: JwtTokenService, user_id: int) -> None:

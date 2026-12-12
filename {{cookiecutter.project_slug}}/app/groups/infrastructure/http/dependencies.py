@@ -4,10 +4,9 @@ import typing
 from dependency_injector.wiring import Provide, inject
 from fastapi import Depends, Request
 
-from app.auth.domain.user import User
-from app.auth.infrastructure.http.dependencies import CurrentUserDep
-from app.groups.application.access import GroupAccess
-from app.groups.application.service import GroupService
+from app.auth.domain import User
+from app.auth.infrastructure.http import CurrentUserDep
+from app.groups.application import GroupAccess, GroupService
 from app.groups.infrastructure.di import GroupsContainer
 
 GroupServiceDep = typing.Annotated[GroupService, Depends(Provide[GroupsContainer.group_service])]

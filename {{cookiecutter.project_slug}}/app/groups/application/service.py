@@ -1,28 +1,23 @@
 import collections.abc
 import dataclasses
 
-from app.auth.domain.exceptions import ForbiddenError
-from app.auth.domain.user import User, normalize_email
-from app.groups.application.ports.resource_access import ResourceAccess
-from app.groups.application.ports.unit_of_work import GroupsUnitOfWork
-from app.groups.application.ports.user_directory import UserDirectory
-from app.groups.domain.exceptions import (
+from app.auth.domain import ForbiddenError, User, normalize_email
+from app.groups.application.ports import GroupsUnitOfWork, ResourceAccess, UserDirectory
+from app.groups.domain import (
+    Group,
+    GroupDetails,
     GroupNotFoundError,
+    GroupRole,
     InvalidGroupNameError,
     InvalidRoleNameError,
+    Member,
+    MyGroup,
     NotAMemberError,
     UnknownMemberError,
     UnknownPermissionError,
-)
-from app.groups.domain.group import (
-    Group,
-    GroupDetails,
-    GroupRole,
-    Member,
-    MyGroup,
     normalize_group_name,
 )
-from app.shared.domain.pagination import Page, PageRequest, paginate_list
+from app.shared.domain import Page, PageRequest, paginate_list
 
 
 @dataclasses.dataclass(frozen=True, slots=True)

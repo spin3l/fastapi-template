@@ -1,12 +1,12 @@
 import dataclasses
 
-from app.groups.infrastructure.scoped.repository import SqlAlchemyGroupScopedRepository
+from app.groups.infrastructure.scoped import SqlAlchemyGroupScopedRepository
 
 # Sorted separately so the import order doesn't depend on the module name.
 # isort: split
-from app.{{ cookiecutter.module_name }}.domain import exceptions
-from app.{{ cookiecutter.module_name }}.domain.{{ cookiecutter.entity_name }} import {{ cookiecutter.__entity_class }}
-from app.{{ cookiecutter.module_name }}.infrastructure.persistence.orm import {{ cookiecutter.__entity_class }}Model
+from app.{{ cookiecutter.module_name }}.domain import {{ cookiecutter.__entity_class }}, exceptions
+
+from .orm import {{ cookiecutter.__entity_class }}Model
 
 
 @dataclasses.dataclass(frozen=True, slots=True)

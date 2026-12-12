@@ -1,11 +1,10 @@
 import collections.abc
 import dataclasses
 
-from app.auth.application.ports.google_oauth import GoogleOAuthClient
-from app.auth.application.ports.unit_of_work import AuthUnitOfWork
-from app.auth.application.service import AuthService, TokenPair
-from app.auth.domain.exceptions import UnverifiedEmailError
-from app.auth.domain.user import User, normalize_email
+from app.auth.application.ports import AuthUnitOfWork, GoogleOAuthClient
+from app.auth.domain import UnverifiedEmailError, User, normalize_email
+
+from .service import AuthService, TokenPair
 
 
 @dataclasses.dataclass(frozen=True, slots=True)

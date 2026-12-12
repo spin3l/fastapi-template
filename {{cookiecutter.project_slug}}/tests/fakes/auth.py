@@ -4,25 +4,32 @@ import datetime
 import itertools
 import typing
 
+from app.auth.application.ports import (
 {% if cookiecutter.__password %}
-from app.auth.application.ports.attempt_repository import AttemptRepository
+    AttemptRepository,
 {% endif %}
+    AuthUnitOfWork,
 {% if cookiecutter.__google %}
-from app.auth.application.ports.google_oauth import GoogleIdentity, GoogleOAuthClient
+    GoogleIdentity,
+    GoogleOAuthClient,
 {% endif %}
 {% if cookiecutter.__password %}
-from app.auth.application.ports.password_hasher import PasswordHasher
+    PasswordHasher,
 {% endif %}
-from app.auth.application.ports.resource_grant_repository import ResourceGrantRepository
-from app.auth.application.ports.token_service import TokenService
-from app.auth.application.ports.unit_of_work import AuthUnitOfWork
-from app.auth.application.ports.user_repository import UserRepository
+    ResourceGrantRepository,
+    TokenService,
+    UserRepository,
+)
+from app.auth.domain import (
 {% if cookiecutter.__google %}
-from app.auth.domain.exceptions import IdentityProviderError
+    IdentityProviderError,
 {% endif %}
-from app.auth.domain.roles import ResourceGrant, Role
-from app.auth.domain.user import User
-from tests.fakes.shared import InMemoryUnitOfWork
+    ResourceGrant,
+    Role,
+    User,
+)
+
+from .shared import InMemoryUnitOfWork
 
 
 @dataclasses.dataclass

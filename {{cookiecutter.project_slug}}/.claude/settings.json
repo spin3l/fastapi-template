@@ -6,6 +6,7 @@
       "Bash(make typecheck)",
       "Bash(make check)",
       "Bash(make format)",
+      "Bash(make inits)",
       "Bash(uv run pytest *)",
       "Bash(uv run ruff *)",
       "Bash(uv run mypy *)",

@@ -8,13 +8,16 @@ import typing
 from dependency_injector.wiring import inject
 from fastapi import APIRouter, Cookie, Request, Response, status
 
-from app.auth.application.service import TokenPair
-from app.auth.domain.exceptions import InvalidTokenError
-from app.auth.infrastructure.http.dependencies import AuthServiceDep, CurrentUserDep, SettingsDep
-from app.auth.infrastructure.http.schemas import TokenResponse, UserResponse
-from app.shared.config import Settings
+from app.auth.application import TokenPair
+from app.auth.domain import InvalidTokenError
+from app.shared import Settings
+
+from .dependencies import AuthServiceDep, CurrentUserDep, SettingsDep
+from .schemas import TokenResponse, UserResponse
 
 REFRESH_COOKIE = "refresh_token"
+
+__all__ = ["REFRESH_COOKIE", "token_response"]
 
 router = APIRouter(
     prefix="/auth",

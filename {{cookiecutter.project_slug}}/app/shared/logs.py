@@ -7,7 +7,7 @@ import structlog
 from asgi_correlation_id import correlation_id
 from fastapi import requests, responses
 
-from app.shared.config import LogFormat
+from .config import LogFormat
 
 
 def create_logger() -> structlog.stdlib.BoundLogger:

@@ -1,11 +1,12 @@
 import typing
 
+from app.shared.application.ports import UnitOfWork
+
 {% if cookiecutter.__password %}
-from app.auth.application.ports.attempt_repository import AttemptRepository
+from .attempt_repository import AttemptRepository
 {% endif %}
-from app.auth.application.ports.resource_grant_repository import ResourceGrantRepository
-from app.auth.application.ports.user_repository import UserRepository
-from app.shared.application.ports.unit_of_work import UnitOfWork
+from .resource_grant_repository import ResourceGrantRepository
+from .user_repository import UserRepository
 
 
 class AuthUnitOfWork(UnitOfWork, typing.Protocol):

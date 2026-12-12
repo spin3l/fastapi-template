@@ -2,8 +2,8 @@ import asyncio
 
 import pytest
 
-from app.shared.domain.pagination import Cursor, PageRequest, paginate_list
-from app.shared.infrastructure.http.pagination import decode_cursor, encode_cursor
+from app.shared.domain import Cursor, PageRequest, paginate_list
+from app.shared.infrastructure.http import decode_cursor, encode_cursor
 
 ROWS = list(range(1, 8))
 

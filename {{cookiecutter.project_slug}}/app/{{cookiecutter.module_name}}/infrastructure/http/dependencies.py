@@ -3,7 +3,7 @@ import typing
 from dependency_injector.wiring import Provide, inject
 from fastapi import Depends
 
-from app.groups.application.scoped import GroupScopedService
+from app.groups.application import GroupScopedService
 
 # Sorted separately so the import order doesn't depend on the module name.
 # isort: split

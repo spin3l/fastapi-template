@@ -2,8 +2,8 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 from app import handlers
-from app.auth.domain.roles import Role
-from tests.fakes.auth import SignIn
+from app.auth.domain import Role
+from tests.fakes import SignIn
 
 
 def test_unknown_route_uses_error_format(client: TestClient) -> None:

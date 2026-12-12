@@ -4,16 +4,20 @@ from dependency_injector.wiring import Provide, inject
 from fastapi import APIRouter, Depends, Request, Response, status
 from fastapi.security import OAuth2PasswordRequestForm
 
-from app.auth.application.password_login import PasswordLoginService
+from app.auth.application import PasswordLoginService
 from app.auth.infrastructure.di import AuthContainer
-from app.auth.infrastructure.http.dependencies import SettingsDep
-from app.auth.infrastructure.http.routes import token_response
-from app.auth.infrastructure.http.schemas import TokenResponse, UserCreateRequest, UserResponse
+
+from .dependencies import SettingsDep
+from .routes import token_response
+from .schemas import TokenResponse, UserCreateRequest, UserResponse
 
 PasswordLoginDep = typing.Annotated[
     PasswordLoginService,
     Depends(Provide[AuthContainer.password_login]),
 ]
+
+# Mounted through `router`, imported from this module: nothing to re-export.
+__all__: list[str] = []
 
 router = APIRouter(
     prefix="/auth",

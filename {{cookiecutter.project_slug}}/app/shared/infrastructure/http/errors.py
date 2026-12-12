@@ -7,8 +7,9 @@ from fastapi.encoders import jsonable_encoder
 from starlette.exceptions import HTTPException
 
 from app.shared import logs
-from app.shared.domain.pagination import InvalidCursorError
-from app.shared.infrastructure.http.schemas import BaseSchema
+from app.shared.domain import InvalidCursorError
+
+from .schemas import BaseSchema
 
 
 class ErrorResponse(BaseSchema):

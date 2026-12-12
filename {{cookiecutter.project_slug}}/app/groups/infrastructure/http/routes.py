@@ -3,15 +3,17 @@ import dataclasses
 from dependency_injector.wiring import inject
 from fastapi import APIRouter, Depends, status
 
-from app.auth.infrastructure.http.dependencies import (
+from app.auth.infrastructure.http import (
     AdminUserDep,
     CurrentUserDep,
+    UserResponse,
     require_resource_access,
 )
-from app.auth.infrastructure.http.schemas import UserResponse
-from app.groups.domain.group import RESOURCE_TYPE, GroupDetails
-from app.groups.infrastructure.http.dependencies import GroupServiceDep
-from app.groups.infrastructure.http.schemas import (
+from app.groups.domain import RESOURCE_TYPE, GroupDetails
+from app.shared.infrastructure.http import CursorPage, PageRequestDep
+
+from .dependencies import GroupServiceDep
+from .schemas import (
     GroupAdminAddRequest,
     GroupResponse,
     GroupWriteRequest,
@@ -23,7 +25,9 @@ from app.groups.infrastructure.http.schemas import (
     RoleResponse,
     RoleWriteRequest,
 )
-from app.shared.infrastructure.http.pagination import CursorPage, PageRequestDep
+
+# Mounted through `router`, imported from this module: nothing to re-export.
+__all__: list[str] = []
 
 router = APIRouter(
     prefix="/groups",

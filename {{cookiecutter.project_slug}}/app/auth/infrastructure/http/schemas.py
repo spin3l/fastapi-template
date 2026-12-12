@@ -2,8 +2,8 @@ import datetime
 
 import pydantic
 
-from app.auth.domain.roles import Role
-from app.shared.infrastructure.http.schemas import BaseSchema
+from app.auth.domain import Role
+from app.shared.infrastructure.http import BaseSchema
 
 
 {% if cookiecutter.__password %}

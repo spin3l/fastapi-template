@@ -1,7 +1,7 @@
 import pytest
 from fastapi.testclient import TestClient
 
-from app.shared.config import Settings
+from app.shared import Settings
 
 ORIGIN = "https://app.example.com"
 

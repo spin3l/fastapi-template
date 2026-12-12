@@ -3,7 +3,7 @@ import typing
 
 import pydantic
 
-from app.shared.infrastructure.http.schemas import BaseSchema
+from app.shared.infrastructure.http import BaseSchema
 
 Name = typing.Annotated[
     str,

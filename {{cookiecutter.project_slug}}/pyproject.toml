@@ -28,6 +28,15 @@ dev = [
     "ruff>=0.16.10",
 ]
 
+[tool.reexports]
+# `scripts/reexports.py` (`make inits`) writes every package's `__init__.py`, re-exporting its
+# modules' public names: `from app.auth.domain import User`.
+roots = ["app", "tests"]
+# Empty `__init__.py`: re-exporting `main` or `di` would import the whole app on any `import app.x`.
+bare = ["app"]
+# No `__init__.py` at all (alembic loads these by path).
+exclude = ["app/alembic"]
+
 [tool.ruff]
 line-length = 100
 target-version = "py313"
@@ -41,7 +50,7 @@ known-first-party = ["app"]
 
 [tool.mypy]
 strict = true
-# Packages are PEP 420 namespace packages (no __init__.py), resolved from the repo root.
+# Packages resolve from the repo root (`app/alembic` has no __init__.py).
 mypy_path = "."
 explicit_package_bases = true
 plugins = ["pydantic.mypy"]

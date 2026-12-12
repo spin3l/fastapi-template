@@ -6,16 +6,16 @@ import datetime
 import pytest
 from fastapi.testclient import TestClient
 
-from app.auth.application.password_login import PasswordLoginService
-from app.auth.domain.exceptions import (
+from app.auth.application import PasswordLoginService
+from app.auth.domain import (
     EmailAlreadyRegisteredError,
     InactiveUserError,
     InvalidCredentialsError,
     TooManyAttemptsError,
+    User,
 )
-from app.auth.domain.user import User
-from app.shared.config import Settings
-from tests.fakes.auth import FakeAuthUnitOfWork, InMemoryUserRepository
+from app.shared import Settings
+from tests.fakes import FakeAuthUnitOfWork, InMemoryUserRepository
 
 PASSWORD = "s3cret-pass"
 

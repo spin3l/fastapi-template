@@ -32,6 +32,13 @@ repos:
         files: ^(pyproject\.toml|uv\.lock)$
         pass_filenames: false
 
+      - id: reexports
+        name: __init__.py re-exports are up to date
+        entry: uv run python scripts/reexports.py --check
+        language: system
+        files: ^(app|tests)/.*\.py$|^pyproject\.toml$
+        pass_filenames: false
+
       - id: ruff-format
         name: ruff format
         entry: uv run ruff format

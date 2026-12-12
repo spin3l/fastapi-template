@@ -9,12 +9,11 @@ from fastapi.security import OAuth2PasswordBearer
 from fastapi.security import OAuth2AuthorizationCodeBearer
 {% endif %}
 
-from app.auth.application.authorization_service import AuthorizationService
-from app.auth.application.service import AuthService
-from app.auth.domain.user import User
+from app.auth.application import AuthorizationService, AuthService
+from app.auth.domain import User
 from app.auth.infrastructure.di import AuthContainer
-from app.shared.config import Settings
-from app.shared.infrastructure.di import SharedContainer
+from app.shared import Settings
+from app.shared.infrastructure import SharedContainer
 
 # `Authorization: Bearer <access token>`; the URLs only tell `/docs` how to get one.
 {% if cookiecutter.__password %}

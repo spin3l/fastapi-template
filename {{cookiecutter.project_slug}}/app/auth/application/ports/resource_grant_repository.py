@@ -1,6 +1,6 @@
 import typing
 
-from app.auth.domain.roles import ResourceGrant
+from app.auth.domain import ResourceGrant
 
 
 class ResourceGrantRepository(typing.Protocol):

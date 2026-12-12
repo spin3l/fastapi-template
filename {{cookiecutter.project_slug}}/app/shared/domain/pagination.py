@@ -11,7 +11,7 @@ import collections.abc
 import dataclasses
 import typing
 
-from app.shared.domain.exceptions import DomainError
+from .exceptions import DomainError
 
 Key = tuple[typing.Any, ...]
 

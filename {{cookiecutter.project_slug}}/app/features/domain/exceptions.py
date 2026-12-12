@@ -1,4 +1,4 @@
-from app.shared.domain.exceptions import DomainError
+from app.shared.domain import DomainError
 
 
 class UnavailableFeatureError(DomainError):
